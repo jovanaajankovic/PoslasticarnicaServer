@@ -8,10 +8,31 @@ import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import rs.ac.bg.fon.poslasticarnica.Sastojak;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za ucitavanje svih poslastica iz baze podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ * 
+ * @author Jovana Jankovic
+ */
 public class SOGetAllPoslastica extends AbstractSO {
 
+	/**
+	 * Lista svih poslastica preuzetih iz baze.
+	 */
 	private ArrayList<Poslastica> lista;
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava da prosledjeni objekat predstavlja instancu klase Poslastica.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se koristi za operaciju
+	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof Poslastica)) {
@@ -19,6 +40,13 @@ public class SOGetAllPoslastica extends AbstractSO {
 		}
 	}
 
+	/**
+	 * Izvrsava operaciju preuzimanja svih poslastica iz baze, ukljucujuci i njihove
+	 * sastojke.
+	 *
+	 * @param ado Domen objekat koji se preuzima
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
@@ -48,6 +76,11 @@ public class SOGetAllPoslastica extends AbstractSO {
 
 	}
 
+	/**
+	 * Vraca listu preuzetih poslastica sa njihovim sastojcima.
+	 *
+	 * @return lista poslastica
+	 */
 	public ArrayList<Poslastica> getLista() {
 		return lista;
 	}
