@@ -8,10 +8,29 @@ import rs.ac.bg.fon.poslasticarnica.Racun;
 import rs.ac.bg.fon.poslasticarnica.StavkaRacuna;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za dobijanje svih racuna iz baze podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ * 
+ * @author Jovana Jankovic
+ */
 public class SOGetAllRacun extends AbstractSO {
 
+	/** Lista svih racuna ucitanih iz baze. */
 	private ArrayList<Racun> lista;
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava da prosledjeni objekat predstavlja instancu klase Racun.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se ucitava iz baze
+	 * @throws java.lang.Exception ako objekat nije instanca klase Racun
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof Racun)) {
@@ -19,6 +38,16 @@ public class SOGetAllRacun extends AbstractSO {
 		}
 	}
 
+	/**
+	 * Izvrsava ucitavanje svih racuna iz baze.
+	 * <p>
+	 * Za svaki racun ucitava sve povezane stavke racuna i postavlja ih u listu
+	 * stavki racuna unutar objekta tipa Racun.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se ucitava
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
@@ -38,6 +67,11 @@ public class SOGetAllRacun extends AbstractSO {
 		}
 	}
 
+	/**
+	 * Vraca listu svih ucitanih racuna.
+	 *
+	 * @return lista racuna iz baze
+	 */
 	public ArrayList<Racun> getLista() {
 		return lista;
 	}
