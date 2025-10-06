@@ -7,8 +7,29 @@ import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za azuriranje postojeceg tipa poslastice u bazi podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ * 
+ * @author Jovana Jankovic
+ */
 public class SOUpdateTipPoslastice extends AbstractSO {
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava da prosledjeni objekat predstavlja instancu klase TipPoslastice i
+	 * da naziv tipa poslastice koji se azurira nije vec zauzet od strane drugog
+	 * tipa.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se azurira
+	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice ili
+	 *                             naziv vec postoji
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof TipPoslastice)) {
@@ -30,6 +51,12 @@ public class SOUpdateTipPoslastice extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava azuriranje tipa poslastice u bazi podataka.
+	 *
+	 * @param ado Domen objekat koji se azurira
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 		DBBroker.getInstance().update(ado);
