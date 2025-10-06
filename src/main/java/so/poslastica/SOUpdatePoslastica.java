@@ -7,8 +7,34 @@ import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za azuriranje postojece poslastice u bazi podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ *
+ * @author Jovana Jankovic
+ */
 public class SOUpdatePoslastica extends AbstractSO {
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava:
+	 * <ul>
+	 * <li>da prosledjni objekat predstavlja instancu klase Poslastica,</li>
+	 * <li>da cena poslastice bude izmedju 100 i 5000 dinara,</li>
+	 * <li>da naziv poslastice bude jedinstven (osim trenutno azurirane
+	 * poslastice).</li>
+	 * </ul>
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se azurira
+	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, ako
+	 *                             je cena neispravna, ili ako naziv vec postoji za
+	 *                             drugu poslasticu
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof Poslastica)) {
@@ -34,6 +60,12 @@ public class SOUpdatePoslastica extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava azuriranje poslastice u bazi podataka.
+	 *
+	 * @param ado Domen objekat koji se azurira
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 		DBBroker.getInstance().update(ado);
