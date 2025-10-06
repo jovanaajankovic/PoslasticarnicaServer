@@ -8,10 +8,34 @@ import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za prijavu administratora na sistem.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ *
+ * @author Jovana Jankovic
+ */
 public class SOLogin extends AbstractSO {
 
+	/** Administrator koji je uspesno prijavljen na sistem. */
 	Administrator ulogovani;
 
+	/**
+	 * Validira prosledjeni objekat pre prijave.
+	 * <p>
+	 * Provera ukljucuje:
+	 * <ul>
+	 * <li>da je objekat instanca klase Administrator,</li>
+	 * <li>da administrator nije vec ulogovan na sistem.</li>
+	 * </ul>
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se proverava
+	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili
+	 *                             ako je administrator vec ulogovan
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof Administrator)) {
@@ -28,6 +52,17 @@ public class SOLogin extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava prijavu administratora na sistem.
+	 * <p>
+	 * Pretrazuje bazu i proverava da li postoji administrator sa prosledjenim
+	 * username-om i lozinkom. Ako je prijava uspesna, dodaje administratora u listu
+	 * ulogovanih korisnika.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se proverava
+	 * @throws java.lang.Exception ako username ili lozinka nisu ispravni
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
@@ -51,6 +86,11 @@ public class SOLogin extends AbstractSO {
 
 	}
 
+	/**
+	 * Vraca administratora koji je uspesno prijavljen na sistem.
+	 *
+	 * @return ulogovani Administrator ili null ako prijava nije izvrsena
+	 */
 	public Administrator getUlogovani() {
 		return ulogovani;
 	}
