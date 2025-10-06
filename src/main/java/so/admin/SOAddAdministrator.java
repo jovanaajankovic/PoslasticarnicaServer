@@ -7,8 +7,34 @@ import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za dodavanje novog administratora u bazu podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ *
+ * @author Jovana Jankovic
+ */
 public class SOAddAdministrator extends AbstractSO {
 
+	/**
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
+	 * <p>
+	 * Metoda proverava:
+	 * <ul>
+	 * <li>Da li je objekat instanca klase Administrator.</li>
+	 * <li>Da li vec postoji administrator sa istim korisnickim imenom (username) u
+	 * bazi.</li>
+	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se proverava
+	 * @throws java.lang.Exception ako objekat nije tipa Administrator ili ako vec
+	 *                             postoji username u bazi
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -29,6 +55,17 @@ public class SOAddAdministrator extends AbstractSO {
 
 	}
 
+	/**
+	 * Dodaje novog administratora u bazu podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu.
+	 * </p>
+	 * 
+	 * @see DBBroker
+	 * @param ado Domen objekat tipa Administrator koji se dodaje
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 		DBBroker.getInstance().insert(ado);
