@@ -43,6 +43,20 @@
    				 <artifactId>maven-javadoc-plugin</artifactId>
    				 <version>3.4.1</version>
   			</plugin>
+  			
+  			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+				<archive>
+				<manifest>
+				<addClasspath>true</addClasspath>
+				<mainClass>forms.ServerForm</mainClass>
+				</manifest>
+				</archive>
+				</configuration>
+			</plugin>
+
         </plugins>
     </build>
 </project>
