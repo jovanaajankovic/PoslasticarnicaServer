@@ -10,8 +10,28 @@ import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import rs.ac.bg.fon.poslasticarnica.Sastojak;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za dodavanje nove poslastice u bazu podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ * 
+ * @author Jovana Jankovic
+ */
 public class SOAddPoslastica extends AbstractSO {
 
+	/**
+	 * Validacija poslastice pre dodavanja u bazu.
+	 * <p>
+	 * Provera ukljucuje tip objekta, cenu, broj sastojaka i jedinstvenost naziva.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, cena
+	 *                             nije validna, poslastica nema dovoljno sastojaka
+	 *                             ili naziv vec postoji
+	 */
 	@SuppressWarnings("unchecked")
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -39,6 +59,15 @@ public class SOAddPoslastica extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava dodavanje poslastice u bazu.
+	 * <p>
+	 * Ubacuje poslasticu, postavlja generisani ID i ubacuje sve povezane sastojke.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako dodje do greske pri upisu u bazu
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 
