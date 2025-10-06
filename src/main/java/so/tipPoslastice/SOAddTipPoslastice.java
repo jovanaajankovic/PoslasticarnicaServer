@@ -7,8 +7,28 @@ import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za dodavanje novog tipa poslastice u bazu podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ *
+ * @author Jovana Jankovic
+ */
 public class SOAddTipPoslastice extends AbstractSO {
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava da prosledjeni objekat predstavlja instancu klase TipPoslastice i
+	 * da ne postoji vec tip poslastice sa istim nazivom u bazi.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice ili
+	 *                             naziv vec postoji
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof TipPoslastice)) {
@@ -28,6 +48,12 @@ public class SOAddTipPoslastice extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava ubacivanje novog tipa poslastice u bazu.
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 		DBBroker.getInstance().insert(ado);
