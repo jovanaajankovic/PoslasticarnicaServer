@@ -9,8 +9,31 @@ import rs.ac.bg.fon.poslasticarnica.Racun;
 import rs.ac.bg.fon.poslasticarnica.StavkaRacuna;
 import so.AbstractSO;
 
+/**
+ * Sistemska operacija za dodavanje novog racuna u bazu podataka.
+ * <p>
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
+ * </p>
+ *
+ * @author Jovana Jankovic
+ */
 public class SOAddRacun extends AbstractSO {
 
+	/**
+	 * Validacija objekta pre izvrsenja operacije.
+	 * <p>
+	 * Proverava:
+	 * <ul>
+	 * <li>da prosledjeni objekat predstavlja instancu klase Racun,</li>
+	 * <li>da racun sadrzi bar jednu stavku.</li>
+	 * </ul>
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako objekat nije instanca klase Racun ili ako
+	 *                             nema stavki
+	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
 		if (!(ado instanceof Racun)) {
@@ -25,6 +48,16 @@ public class SOAddRacun extends AbstractSO {
 
 	}
 
+	/**
+	 * Izvrsava dodavanje racuna u bazu podataka.
+	 * <p>
+	 * Nakon dodavanja racuna dobija se automatski generisani ID, koji se potom
+	 * postavlja za sve stavke racuna pre njihovog dodavanja u bazu.
+	 * </p>
+	 *
+	 * @param ado Domen objekat koji se dodaje
+	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
 		// racun autoinc, poslastica autoinc, mogu ovo da uradim na isti nacin
