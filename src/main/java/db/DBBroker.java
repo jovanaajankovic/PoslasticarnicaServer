@@ -1,7 +1,6 @@
 package db;
 
-import java.io.FileNotFoundException;
-import java.io.InputStream;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -9,7 +8,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Properties;
+
 
 import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 
@@ -19,7 +18,7 @@ public class DBBroker {
 	private Connection connection;
 
 	private DBBroker() {
-		try {
+		/*try {
 			Properties properties = new Properties();
 
 			// Učitaj properties fajl iz classpath-a (src/main/resources)
@@ -34,9 +33,12 @@ public class DBBroker {
 			String url = properties.getProperty("url");
 			String username = properties.getProperty("username");
 			String password = properties.getProperty("password");
-
-			connection = DriverManager.getConnection(url, username, password);
-			connection.setAutoCommit(false);
+			*/
+		try {
+            String url = "jdbc:mysql://localhost:3306/poslasticarnica";
+            connection = DriverManager.getConnection(url, "root", "");
+            connection.setAutoCommit(false);
+   
 
 		} catch (Exception ex) {
 			ex.printStackTrace();

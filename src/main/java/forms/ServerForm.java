@@ -12,10 +12,8 @@ import javax.swing.border.EmptyBorder;
 import thread.ThreadServer;
 
 import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JButton;
-import javax.swing.JMenu;
 import javax.swing.JLabel;
 
 public class ServerForm extends JFrame {
@@ -56,12 +54,6 @@ public class ServerForm extends JFrame {
 		JMenuBar menuBar = new JMenuBar();
 		setJMenuBar(menuBar);
 
-		JMenu mnNewMenu = new JMenu("Konfiguracija baze");
-		menuBar.add(mnNewMenu);
-
-		JMenuItem miKonfiguracija = new JMenuItem("Izmeni konfiguraciju");
-		mnNewMenu.add(miKonfiguracija);
-
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		setContentPane(contentPane);
@@ -81,8 +73,6 @@ public class ServerForm extends JFrame {
 
 		btnPokreni.setEnabled(true);
 		btnUgasi.setEnabled(false);
-
-		miKonfiguracija.addActionListener(e -> otvoriKonfiguraciju());
 		btnPokreni.addActionListener(e -> pokreniServer());
 		btnUgasi.addActionListener(e -> ugasiServer());
 
@@ -111,8 +101,4 @@ public class ServerForm extends JFrame {
 		}
 	}
 
-	private void otvoriKonfiguraciju() {
-		KonfiguracijaBaze kb = new KonfiguracijaBaze();
-		kb.setVisible(true);
-	}
 }
