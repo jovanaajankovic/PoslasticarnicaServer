@@ -67,13 +67,13 @@ public class ServerForm extends JFrame {
 		setContentPane(contentPane);
 
 		btnPokreni = new JButton("Pokreni server");
-		btnPokreni.setBounds(45, 250, 152, 60);
+		btnPokreni.setBounds(49, 181, 152, 60);
 
 		btnUgasi = new JButton("Ugasi server");
-		btnUgasi.setBounds(352, 250, 152, 61);
+		btnUgasi.setBounds(318, 181, 152, 61);
 
 		lblServerStatus = new JLabel("Server status");
-		lblServerStatus.setBounds(203, 116, 144, 45);
+		lblServerStatus.setBounds(49, 111, 421, 45);
 		contentPane.setLayout(null);
 		contentPane.add(btnPokreni);
 		contentPane.add(btnUgasi);
