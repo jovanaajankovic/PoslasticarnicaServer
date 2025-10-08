@@ -111,7 +111,9 @@ public class ServerController {
 		SOGetAllPoslastica so = new SOGetAllPoslastica();
 
 		Poslastica p = new Poslastica();
-		p.setTipPoslastice(tp);
+	    if (tp != null) {
+	        p.setTipPoslastice(tp);  // Postavljamo tip samo ako nije null
+	    }
 
 		so.templateExecute(p);
 		return so.getLista();
