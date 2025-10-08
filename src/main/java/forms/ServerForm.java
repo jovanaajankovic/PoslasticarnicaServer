@@ -72,7 +72,7 @@ public class ServerForm extends JFrame {
 		btnUgasi = new JButton("Ugasi server");
 		btnUgasi.setBounds(318, 181, 152, 61);
 
-		lblServerStatus = new JLabel("Server status");
+		lblServerStatus = new JLabel("Server je ugasen.");
 		lblServerStatus.setBounds(49, 111, 421, 45);
 		contentPane.setLayout(null);
 		contentPane.add(btnPokreni);
