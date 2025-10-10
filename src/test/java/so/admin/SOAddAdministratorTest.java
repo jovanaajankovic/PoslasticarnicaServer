@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import rs.ac.bg.fon.poslasticarnica.Administrator;
@@ -26,8 +27,7 @@ class SOAddAdministratorTest {
 		administrator = null;
 	}
 
-	// tacno uneti svi parametri, moze da se doda administrator koji ne postoji u
-	// bazi
+	@DisplayName("Uspesno dodavanje administratora")
 	@Test
 	void testExecuteOperationSuccessful() {
 		administrator.setIme("Nemanja");
@@ -40,13 +40,14 @@ class SOAddAdministratorTest {
 		assertDoesNotThrow(() -> so.templateExecute(administrator)); // ako izuzetak nije bacen, test je prosao
 	}
 
-	// objekat nije tipa administrator
+	@DisplayName("Pogresan tip podataka")
 	@Test
 	void testValidationInvalidType() {
 		assertThrows(java.lang.Exception.class, () -> so.templateExecute(new Poslastica()));
 	}
 
-	// username nije jedinstveno u bazi
+	
+	@DisplayName("Username nije jedinstven u bazi")
 	@Test
 	void testValidationDuplicateUsername() throws Exception {
 		String username = "user" + System.currentTimeMillis();
@@ -67,7 +68,7 @@ class SOAddAdministratorTest {
 		assertThrows(java.lang.Exception.class, () -> so.templateExecute(duplikat));
 	}
 
-	// korisnicko ime je jedinstveno
+	@DisplayName("Username je jedinstven u bazi")
 	@Test
 	void testValidationUniqueUsername() {
 		administrator.setIme("Sofija");
