@@ -35,7 +35,7 @@ class SOAddTipPoslasticeTest {
 	}
 
 	@Test
-	@DisplayName("Pogresan tip objekta")
+	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
 		assertThrows(java.lang.Exception.class,
 				() -> soAdd.templateExecute(new rs.ac.bg.fon.poslasticarnica.Administrator()));
