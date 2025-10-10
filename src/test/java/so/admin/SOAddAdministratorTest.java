@@ -27,8 +27,8 @@ class SOAddAdministratorTest {
 		administrator = null;
 	}
 
-	@DisplayName("Uspesno dodavanje administratora")
 	@Test
+	@DisplayName("Uspesno dodavanje administratora")
 	void testExecuteOperationSuccessful() {
 		administrator.setIme("Nemanja");
 		administrator.setPrezime("Jankovic");
@@ -40,15 +40,14 @@ class SOAddAdministratorTest {
 		assertDoesNotThrow(() -> so.templateExecute(administrator)); // ako izuzetak nije bacen, test je prosao
 	}
 
-	@DisplayName("Pogresan tip podataka")
 	@Test
+	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
 		assertThrows(java.lang.Exception.class, () -> so.templateExecute(new Poslastica()));
 	}
 
-	
-	@DisplayName("Username nije jedinstven u bazi")
 	@Test
+	@DisplayName("Username nije jedinstven u bazi")
 	void testValidationDuplicateUsername() throws Exception {
 		String username = "user" + System.currentTimeMillis();
 
@@ -68,8 +67,8 @@ class SOAddAdministratorTest {
 		assertThrows(java.lang.Exception.class, () -> so.templateExecute(duplikat));
 	}
 
-	@DisplayName("Username je jedinstven u bazi")
 	@Test
+	@DisplayName("Username je jedinstven u bazi")
 	void testValidationUniqueUsername() {
 		administrator.setIme("Sofija");
 		administrator.setPrezime("Damnjanovic");
