@@ -1,6 +1,5 @@
 package db;
 
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -8,7 +7,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-
 
 import rs.ac.bg.fon.poslasticarnica.AbstractDomainObject;
 
@@ -18,28 +16,11 @@ public class DBBroker {
 	private Connection connection;
 
 	private DBBroker() {
-		/*try {
-			Properties properties = new Properties();
 
-			// Učitaj properties fajl iz classpath-a (src/main/resources)
-			try (InputStream input = DBBroker.class.getClassLoader().getResourceAsStream("dbconfig.properties")) {
-				if (input == null) {
-					throw new FileNotFoundException(
-							"Properties file 'dbconfig.properties' not found in resources folder");
-				}
-				properties.load(input);
-			}
-
-			String url = properties.getProperty("url");
-			String username = properties.getProperty("username");
-			String password = properties.getProperty("password");
-			*/
 		try {
-            String url = "jdbc:mysql://localhost:3306/poslasticarnica";
-            connection = DriverManager.getConnection(url, "root", "");
-            connection.setAutoCommit(false);
-   
-
+			String url = "jdbc:mysql://localhost:3306/poslasticarnica";
+			connection = DriverManager.getConnection(url, "root", "");
+			connection.setAutoCommit(false);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
