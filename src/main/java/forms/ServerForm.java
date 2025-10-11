@@ -11,7 +11,6 @@ import javax.swing.border.EmptyBorder;
 
 import thread.ThreadServer;
 
-import javax.swing.JMenuBar;
 import javax.swing.JOptionPane;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -50,9 +49,6 @@ public class ServerForm extends JFrame {
 		setBounds(100, 100, 550, 350);
 		setTitle("Serverska forma");
 		setLocationRelativeTo(null);
-
-		JMenuBar menuBar = new JMenuBar();
-		setJMenuBar(menuBar);
 
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
