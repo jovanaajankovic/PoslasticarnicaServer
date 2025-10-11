@@ -19,18 +19,18 @@ import so.AbstractSO;
  */
 public class SOGetAllPoslastica extends AbstractSO {
 
-	/**
-	 * Lista svih poslastica preuzetih iz baze.
-	 */
+	/** Lista svih poslastica izabranih iz baze podataka. */
 	private ArrayList<Poslastica> lista;
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi ucitavanje
+	 * iz baze.
 	 * <p>
-	 * Proverava da prosledjeni objekat predstavlja instancu klase Poslastica.
+	 * Ova metoda proverava da li je objekat instanca klase Poslastica. Ako nije,
+	 * baca se izuzetak i ucitavanje se ne izvrsava.
 	 * </p>
-	 *
-	 * @param ado Domen objekat koji se koristi za operaciju
+	 * 
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica
 	 */
 	@Override
@@ -41,11 +41,16 @@ public class SOGetAllPoslastica extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava operaciju preuzimanja svih poslastica iz baze, ukljucujuci i njihove
-	 * sastojke.
+	 * Izvrsava ucitavanje svih poslastica iz baze podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * select metodu iz klase DBBroker kako bi ucitala zapis iz baze podataka.
+	 * Ucitava poslastice i sastojke svih poslastica.
+	 * </p>
 	 *
-	 * @param ado Domen objekat koji se preuzima
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * @param ado Domen objekat koji se ucitava
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za ucitavanje iz baze
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -77,7 +82,7 @@ public class SOGetAllPoslastica extends AbstractSO {
 	}
 
 	/**
-	 * Vraca listu preuzetih poslastica sa njihovim sastojcima.
+	 * Vraca listu svih poslastica i njihovih sastojaka ucitanih iz baze podataka.
 	 *
 	 * @return lista poslastica
 	 */

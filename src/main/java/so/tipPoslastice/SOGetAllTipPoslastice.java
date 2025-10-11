@@ -8,7 +8,7 @@ import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 import so.AbstractSO;
 
 /**
- * Sistemska operacija za dobijanje svih tipova poslastica iz baze podataka.
+ * Sistemska operacija za ucitavanje svih tipova poslastica iz baze podataka.
  * <p>
  * Klasa nasledjuje apstraktnu klasu AbstarctSO i implementira metode validate()
  * i execute().
@@ -18,16 +18,18 @@ import so.AbstractSO;
  */
 public class SOGetAllTipPoslastice extends AbstractSO {
 
-	/** Lista tipova poslastice dobijenih iz baze */
+	/** Lista svih tipova poslastice izabranih iz baze podataka. */
 	private ArrayList<TipPoslastice> lista;
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi ucitavanje
+	 * iz baze.
 	 * <p>
-	 * Proverava da prosledjeni objekat predstavlja instancu klase TipPoslastice.
+	 * Ova metoda proverava da li je objekat instanca klase TipPoslastice. Ako nije,
+	 * baca se izuzetak i ucitavanje se ne izvrsava.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se koristi za operaciju
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice
 	 */
 	@Override
@@ -38,10 +40,15 @@ public class SOGetAllTipPoslastice extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava selektovanje svih tipova poslastice iz baze.
+	 * Izvrsava ucitavanje svih tipova poslastica iz baze podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * select metodu iz klase DBBroker kako bi ucitala zapis iz baze podataka.
+	 * </p>
 	 *
-	 * @param ado Domen objekat koji se selektuje
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * @param ado Domen objekat koji se ucitava
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za ucitavanje iz baze
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -51,7 +58,7 @@ public class SOGetAllTipPoslastice extends AbstractSO {
 	}
 
 	/**
-	 * Vraca listu svih tipova poslastice dobijenih iz baze.
+	 * Vraca listu svih tipova poslastice ucitanih iz baze podataka.
 	 *
 	 * @return lista tipova poslastice
 	 */
