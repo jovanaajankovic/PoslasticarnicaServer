@@ -43,7 +43,7 @@ class SODeleteAdministratorTest {
 		assertDoesNotThrow(() -> soDelete.validate(administrator));
 		assertDoesNotThrow(() -> soDelete.execute(administrator));
 
-		DBBroker.getInstance().delete(administrator); // ciscenje baze, da se ne bi prenatrapala podacima
+		DBBroker.getInstance().delete(administrator); // ciscenje baze da se ne bi prenatrapala podacima
 
 	}
 

@@ -34,12 +34,11 @@ class SOGetAllAdministratorTest {
 	@Test
 	@DisplayName("Uspesno vracanje liste svih administratora")
 	void testExecuteSuccessful() throws SQLException {
-		// dodavanje administratora ako je baza prazna
 		administrator.setIme("TestGetAll");
 		administrator.setPrezime("Execute");
 		administrator.setUsername("user" + System.currentTimeMillis());
 		administrator.setPassword("test123");
-		DBBroker.getInstance().insert(administrator);
+		DBBroker.getInstance().insert(administrator); //dodavanje testnog administratora u bazu
 
 		assertDoesNotThrow(() -> soGetAll.validate(administrator));
 		assertDoesNotThrow(() -> soGetAll.execute(administrator));
@@ -53,7 +52,7 @@ class SOGetAllAdministratorTest {
 																										// dodali po
 																										// username-u
 
-		DBBroker.getInstance().delete(administrator); // ciscenje baze da ne bi bila prenatrpana podacima
+		DBBroker.getInstance().delete(administrator); // ciscenje baze da se ne bi bila prenatrpala podacima
 
 	}
 

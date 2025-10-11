@@ -38,36 +38,41 @@ class SOUpdateAdministratorTest {
 		administrator.setPrezime("Execute");
 		administrator.setUsername("user" + System.currentTimeMillis());
 		administrator.setPassword("test123");
-
-		DBBroker.getInstance().insert(administrator); // dodamo testnog admina u bazu
-
-		administrator.setIme("PromenjenoIme");
-		administrator.setPrezime("PromenjenoPrezime");
-
-		assertDoesNotThrow(() -> soUpdate.validate(administrator));
-		assertDoesNotThrow(() -> soUpdate.execute(administrator));
+		DBBroker.getInstance().insert(administrator); // dodavanje testnog administratora u bazu
 
 		@SuppressWarnings("unchecked")
 		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance()
-				.select(administrator);
-		assertTrue(administratori.stream().anyMatch(a -> a.getUsername().equals(administrator.getUsername())
-				&& a.getIme().equals("PromenjenoIme") && a.getPrezime().equals("PromenjenoPrezime"))); // provera da li
-																										// se promenilo
-																										// u bazi
+				.select(administrator); // izvlacimo iz baze
+		Administrator ubacen = administratori.stream().filter(a -> a.getUsername().equals(administrator.getUsername()))
+				.findFirst().orElseThrow(() -> new RuntimeException("Administrator nije pronadjen nakon inserta!"));
 
-		DBBroker.getInstance().delete(administrator); // brisanje iz baze da se ne bi natrpala podacima
+		String noviUsername = "updatedUser" + System.currentTimeMillis();
+		ubacen.setUsername(noviUsername);
+
+		assertDoesNotThrow(() -> soUpdate.validate(ubacen));
+		assertDoesNotThrow(() -> soUpdate.execute(ubacen));
+
+		@SuppressWarnings("unchecked")
+		ArrayList<Administrator> lista = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance()
+				.select(new Administrator());
+		assertTrue(
+				lista.stream()
+						.anyMatch(a -> a.getAdministratorID().equals(ubacen.getAdministratorID())
+								&& a.getUsername().equals(noviUsername)),
+				"Administrator nije azuriran sa novim username-om u bazi!");
+
+		DBBroker.getInstance().delete(administrator); // ciscenje baze da se ne bi prenatrpala podacima
 
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
-		assertThrows(java.lang.Exception.class,
-				() -> soUpdate.validate(new Poslastica()));
+		assertThrows(java.lang.Exception.class, () -> soUpdate.validate(new Poslastica()));
 	}
 
 	@Test
-	@DisplayName("Duplikat username-a")
+	@DisplayName("Username nije jedinstven u bazi")
 	void testValidationDuplicateUsername() throws SQLException {
 		String username = "user" + System.currentTimeMillis();
 
@@ -85,11 +90,12 @@ class SOUpdateAdministratorTest {
 		duplikat.setPassword("sifraDrugi123");
 		DBBroker.getInstance().insert(duplikat);
 
-        duplikat.setUsername(username); //postavljanje username-a da bude kao za prvog administratora
+		duplikat.setUsername(prvi.getUsername()); // postavljanje username-a da bude kao za prvog administratora
 
-        assertThrows(java.lang.Exception.class, () -> soUpdate.validate(duplikat));
-        DBBroker.getInstance().delete(prvi);
-        DBBroker.getInstance().delete(duplikat);
+		assertThrows(java.lang.Exception.class, () -> soUpdate.validate(duplikat));
+
+		DBBroker.getInstance().delete(prvi);
+		DBBroker.getInstance().delete(duplikat);
 
 	}
 
