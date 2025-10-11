@@ -2,6 +2,7 @@ package so.admin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 import org.junit.jupiter.api.AfterEach;
@@ -9,66 +10,52 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import db.DBBroker;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
+import rs.ac.bg.fon.poslasticarnica.Poslastica;
 
 class SOUpdateAdministratorTest {
 
-	private SOAddAdministrator soAdd;
 	private SOUpdateAdministrator soUpdate;
-	private SOGetAllAdministrator soGetAll;
 	private Administrator administrator;
 
 	@BeforeEach
 	void setUp() {
-		soAdd = new SOAddAdministrator();
 		soUpdate = new SOUpdateAdministrator();
-		soGetAll = new SOGetAllAdministrator();
 		administrator = new Administrator();
 	}
 
 	@AfterEach
 	void tearDown() {
-		soAdd = null;
 		soUpdate = null;
-		soGetAll = null;
 		administrator = null;
 	}
 
 	@Test
 	@DisplayName("Uspesno azuriranje administratora u bazi")
-	void testExecuteUpdateAdministrator() {
-		// novi admin
-		administrator.setIme("Milan");
-		administrator.setPrezime("Jovanovic");
-		administrator.setUsername("update" + System.currentTimeMillis());
-		administrator.setPassword("update123");
+	void testExecuteSuccessful() throws SQLException {
+		administrator.setIme("TestUpdate");
+		administrator.setPrezime("Execute");
+		administrator.setUsername("user" + System.currentTimeMillis());
+		administrator.setPassword("test123");
 
-		assertDoesNotThrow(() -> soAdd.templateExecute(administrator));
+		DBBroker.getInstance().insert(administrator); // dodamo testnog admina u bazu
 
-		// uzimanje admina iz baze
-		assertDoesNotThrow(() -> soGetAll.templateExecute(new Administrator()));
-		ArrayList<Administrator> lista = soGetAll.getLista();
-		Administrator izBaze = lista.stream().filter(a -> a.getUsername().equals(administrator.getUsername()))
-				.findFirst().orElse(null);
+		administrator.setIme("PromenjenoIme");
+		administrator.setPrezime("PromenjenoPrezime");
 
-		assertNotNull(izBaze, "Administrator mora postojati u bazi nakon dodavanja");
+		assertDoesNotThrow(() -> soUpdate.validate(administrator));
+		assertDoesNotThrow(() -> soUpdate.execute(administrator));
 
-		// azuriranje
-		izBaze.setIme("Mihailo");
-		izBaze.setPassword("mihailo123");
+		@SuppressWarnings("unchecked")
+		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance()
+				.select(administrator);
+		assertTrue(administratori.stream().anyMatch(a -> a.getUsername().equals(administrator.getUsername())
+				&& a.getIme().equals("PromenjenoIme") && a.getPrezime().equals("PromenjenoPrezime"))); // provera da li
+																										// se promenilo
+																										// u bazi
 
-		assertDoesNotThrow(() -> soUpdate.templateExecute(izBaze));
-
-		// provera izmena
-		assertDoesNotThrow(() -> soGetAll.templateExecute(new Administrator()));
-		ArrayList<Administrator> novaLista = soGetAll.getLista();
-
-		Administrator azuriran = novaLista.stream()
-				.filter(a -> a.getAdministratorID().equals(izBaze.getAdministratorID())).findFirst().orElse(null);
-
-		assertNotNull(azuriran);
-		assertEquals("Mihailo", azuriran.getIme());
-		assertEquals("mihailo123", azuriran.getPassword());
+		DBBroker.getInstance().delete(administrator); // brisanje iz baze da se ne bi natrpala podacima
 
 	}
 
@@ -76,28 +63,33 @@ class SOUpdateAdministratorTest {
 	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
 		assertThrows(java.lang.Exception.class,
-				() -> soUpdate.templateExecute(new rs.ac.bg.fon.poslasticarnica.Poslastica()));
+				() -> soUpdate.validate(new Poslastica()));
 	}
 
 	@Test
 	@DisplayName("Duplikat username-a")
-	void testValidationDuplicateUsername() {
-		Administrator a1 = new Administrator();
-		a1.setIme("Petar");
-		a1.setPrezime("Petrovic");
-		a1.setUsername("duplikat" + System.currentTimeMillis());
-		a1.setPassword("petar123");
+	void testValidationDuplicateUsername() throws SQLException {
+		String username = "user" + System.currentTimeMillis();
 
-		Administrator a2 = new Administrator();
-		a2.setIme("Jovan");
-		a2.setPrezime("Jovanovic");
-		a2.setUsername(a1.getUsername()); // isti username
-		a2.setPassword("jovan123");
+		Administrator prvi = new Administrator();
+		prvi.setIme("ImePrvi");
+		prvi.setPrezime("PrezimePrvi");
+		prvi.setUsername(username);
+		prvi.setPassword("sifraPrvi123");
+		DBBroker.getInstance().insert(prvi);
 
-		assertDoesNotThrow(() -> soAdd.templateExecute(a1));
+		Administrator duplikat = new Administrator();
+		duplikat.setIme("ImeDuplikat");
+		duplikat.setPrezime("PrezimeDuplikat");
+		duplikat.setUsername("UsernameDrugi" + System.currentTimeMillis());
+		duplikat.setPassword("sifraDrugi123");
+		DBBroker.getInstance().insert(duplikat);
 
-		// mora da padne jer postoji username
-		assertThrows(java.lang.Exception.class, () -> soUpdate.templateExecute(a2));
+        duplikat.setUsername(username); //postavljanje username-a da bude kao za prvog administratora
+
+        assertThrows(java.lang.Exception.class, () -> soUpdate.validate(duplikat));
+        DBBroker.getInstance().delete(prvi);
+        DBBroker.getInstance().delete(duplikat);
 
 	}
 
