@@ -17,12 +17,14 @@ import so.AbstractSO;
 public class SODeleteTipPoslastice extends AbstractSO {
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi brisanje iz
+	 * baze.
 	 * <p>
-	 * Proverava da prosledjeni objekat predstavlja instancu klase TipPoslastice.
+	 * Ova metoda proverava da li je objekat instanca klase TipPoslastice. Ako nije,
+	 * baca se izuzetak i brisanje se ne izvrsava.
 	 * </p>
-	 *
-	 * @param ado Domen objekat koji se koristi za operaciju
+	 * 
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice
 	 */
 	@Override
@@ -33,10 +35,16 @@ public class SODeleteTipPoslastice extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava brisanje tipa poslastice iz baze.
-	 *
-	 * @param ado Domen objekat koji se koristi za operaciju
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * Izvrsava brisanje tipa poslastice iz baze podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Metoda koristi delete metodu
+	 * iz klase DBBroker kako bi uklonila zapis iz baze podataka koji odgovara
+	 * prosledjenom objektu klase TipPoslastice.
+	 * </p>
+	 * 
+	 * @param ado Domen objekat koji se brise
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL
+	 *                             operacije za brisanje iz baze
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {

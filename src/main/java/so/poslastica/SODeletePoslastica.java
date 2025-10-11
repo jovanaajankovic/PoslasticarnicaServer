@@ -17,12 +17,14 @@ import so.AbstractSO;
 public class SODeletePoslastica extends AbstractSO {
 
 	/**
-	 * Validacija poslastice pre brisanja iz baze.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi brisanje iz
+	 * baze.
 	 * <p>
-	 * Provera ukljucuje tip objekta.
+	 * Ova metoda proverava da li je objekat instanca klase Poslastica. Ako nije,
+	 * baca se izuzetak i brisanje se ne izvrsava.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se brise
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica
 	 */
 	@Override
@@ -34,9 +36,15 @@ public class SODeletePoslastica extends AbstractSO {
 
 	/**
 	 * Izvrsava brisanje poslastice iz baze podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Metoda koristi delete metodu
+	 * iz klase DBBroker kako bi uklonila zapis iz baze podataka koji odgovara
+	 * prosledjenom objektu klase Poslastica.
+	 * </p>
 	 *
 	 * @param ado Domen objekat koji se brise
-	 * @throws java.lang.Exception ako dodje do greske pri brisanju iz baze
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL
+	 *                             operacije za brisanje iz baze
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
