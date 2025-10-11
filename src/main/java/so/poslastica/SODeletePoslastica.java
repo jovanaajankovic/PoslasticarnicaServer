@@ -42,6 +42,7 @@ public class SODeletePoslastica extends AbstractSO {
 	 * prosledjenom objektu klase Poslastica.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se brise
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL
 	 *                             operacije za brisanje iz baze

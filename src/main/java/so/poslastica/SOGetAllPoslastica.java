@@ -48,6 +48,7 @@ public class SOGetAllPoslastica extends AbstractSO {
 	 * Ucitava poslastice i sastojke svih poslastica.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se ucitava
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za ucitavanje iz baze

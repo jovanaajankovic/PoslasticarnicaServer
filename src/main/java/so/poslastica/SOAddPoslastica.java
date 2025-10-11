@@ -75,6 +75,7 @@ public class SOAddPoslastica extends AbstractSO {
 	 * Ubacuje poslasticu, postavlja generisani ID i ubacuje sve povezane sastojke.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se dodaje
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za dodavanje u bazu
