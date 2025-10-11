@@ -21,18 +21,20 @@ import so.AbstractSO;
 public class SOAddRacun extends AbstractSO {
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
 	 * <p>
-	 * Proverava:
+	 * Metoda proverava:
 	 * <ul>
-	 * <li>da prosledjeni objekat predstavlja instancu klase Racun,</li>
-	 * <li>da racun sadrzi bar jednu stavku.</li>
+	 * <li>Da li je objekat instanca klase Racun.</li>
+	 * <li>Da li racun ima bar jednu stavku.</li>
 	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se dodaje
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Racun ili ako
-	 *                             nema stavki
+	 *                             nema stavki na racunu
 	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -49,14 +51,15 @@ public class SOAddRacun extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava dodavanje racuna u bazu podataka.
+	 * Izvrsava dodavanje novog racuna u bazu podataka.
 	 * <p>
 	 * Nakon dodavanja racuna dobija se automatski generisani ID, koji se potom
 	 * postavlja za sve stavke racuna pre njihovog dodavanja u bazu.
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se dodaje
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za dodavanje u bazu
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {

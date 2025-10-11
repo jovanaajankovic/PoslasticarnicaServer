@@ -32,7 +32,7 @@ public class SOAddAdministrator extends AbstractSO {
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
-	 * @throws java.lang.Exception ako objekat nije tipa Administrator ili ako vec
+	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili ako vec
 	 *                             postoji username u bazi
 	 */
 	@SuppressWarnings("unchecked")
@@ -56,15 +56,16 @@ public class SOAddAdministrator extends AbstractSO {
 	}
 
 	/**
-	 * Dodaje novog administratora u bazu podataka.
+	 * Izvrsava dodavanje novog administratora u bazu podataka.
 	 * <p>
 	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
 	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu.
 	 * </p>
 	 * 
 	 * @see DBBroker
-	 * @param ado Domen objekat tipa Administrator koji se dodaje
+	 * @param ado Domen objekat koji se dodaje
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za dodavanje u bazu
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {

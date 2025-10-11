@@ -22,15 +22,23 @@ import so.AbstractSO;
 public class SOAddPoslastica extends AbstractSO {
 
 	/**
-	 * Validacija poslastice pre dodavanja u bazu.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
 	 * <p>
-	 * Provera ukljucuje tip objekta, cenu, broj sastojaka i jedinstvenost naziva.
+	 * Metoda proverava:
+	 * <ul>
+	 * <li>Da li je objekat instanca klase Poslastica.</li>
+	 * <li>Da li vec postoji poslastica sa istim nazivom u bazi.</li>
+	 * <li>Da li je cena u rasponu od 100 do 5000din.</li>
+	 * <li>Da li poslastica ima bar dva sastojka.</li>
+	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se dodaje
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, cena
 	 *                             nije validna, poslastica nema dovoljno sastojaka
-	 *                             ili naziv vec postoji
+	 *                             ili naziv vec postoji u bazi
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -60,13 +68,14 @@ public class SOAddPoslastica extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava dodavanje poslastice u bazu.
+	 * Izvrsava dodavanje nove poslastice u bazu podataka.
 	 * <p>
 	 * Ubacuje poslasticu, postavlja generisani ID i ubacuje sve povezane sastojke.
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se dodaje
-	 * @throws java.lang.Exception ako dodje do greske pri upisu u bazu
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za dodavanje u bazu
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
