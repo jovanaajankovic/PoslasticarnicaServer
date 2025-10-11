@@ -40,18 +40,19 @@ class SOAddAdministratorTest {
 																		// se korisnik brise iz baze
 		administrator.setPassword("test123");
 
-		// prvo validate da ne bi bilo duplikata
-        assertDoesNotThrow(() -> soAdd.validate(administrator));
-        // sada execute
-        assertDoesNotThrow(() -> soAdd.execute(administrator));
+		assertDoesNotThrow(() -> soAdd.validate(administrator)); // prvo validate da ne bi bilo duplikata
+		assertDoesNotThrow(() -> soAdd.execute(administrator)); // sada execute
 
-        // proveri da li je stvarno dodat
-        @SuppressWarnings("unchecked")
-		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance().select(administrator);
-        assertTrue(administratori.stream().anyMatch(a -> a.getUsername().equals(administrator.getUsername())));
+		@SuppressWarnings("unchecked")
+		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance()
+				.select(administrator);
+		assertTrue(administratori.stream().anyMatch(a -> a.getUsername().equals(administrator.getUsername()))); // provera
+																												// da li
+																												// je
+																												// stvarno
+																												// dodat
 
-        // ocisti bazu
-        DBBroker.getInstance().delete(administrator);
+		DBBroker.getInstance().delete(administrator); // ciscenje baze da se ne bi prenatrpala podacima
 	}
 
 	@Test
@@ -79,8 +80,8 @@ class SOAddAdministratorTest {
 		duplikat.setPassword("sifraDrugi123");
 
 		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat));
-		
-		 DBBroker.getInstance().delete(prvi);
+
+		DBBroker.getInstance().delete(prvi);
 	}
 
 	@Test
