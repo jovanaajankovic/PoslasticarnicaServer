@@ -58,6 +58,7 @@ public class SOAddRacun extends AbstractSO {
 	 * Ubacuje racun, postavlja generisani ID i ubacuje sve povezane stavke racuna.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se dodaje
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za dodavanje u bazu
