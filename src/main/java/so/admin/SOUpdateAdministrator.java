@@ -21,7 +21,6 @@ public class SOUpdateAdministrator extends AbstractSO {
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
 	 * bazu.
-	 * <p>
 	 * Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Administrator.</li>
@@ -29,7 +28,6 @@ public class SOUpdateAdministrator extends AbstractSO {
 	 * bazi.</li>
 	 * </ul>
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
-	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili

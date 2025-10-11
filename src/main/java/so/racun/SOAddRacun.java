@@ -23,14 +23,12 @@ public class SOAddRacun extends AbstractSO {
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
 	 * bazu.
-	 * <p>
 	 * Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Racun.</li>
 	 * <li>Da li racun ima bar jednu stavku.</li>
 	 * </ul>
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
-	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Racun ili ako

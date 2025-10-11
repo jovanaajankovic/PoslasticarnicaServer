@@ -24,7 +24,6 @@ public class SOAddPoslastica extends AbstractSO {
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
 	 * bazu.
-	 * <p>
 	 * Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Poslastica.</li>
@@ -33,7 +32,6 @@ public class SOAddPoslastica extends AbstractSO {
 	 * <li>Da li poslastica ima bar dva sastojka.</li>
 	 * </ul>
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
-	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, cena

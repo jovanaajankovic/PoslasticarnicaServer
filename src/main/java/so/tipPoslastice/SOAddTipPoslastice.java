@@ -21,14 +21,12 @@ public class SOAddTipPoslastice extends AbstractSO {
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
 	 * bazu.
-	 * <p>
 	 * Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase TipPoslastice.</li>
 	 * <li>Da li vec postoji tip poslastice sa istim nazivom u bazi.</li>
 	 * </ul>
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
-	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice ili

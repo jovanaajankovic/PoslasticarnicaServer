@@ -21,7 +21,6 @@ public class SOUpdatePoslastica extends AbstractSO {
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
 	 * bazu.
-	 * <p>
 	 * Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Poslastica.</li>
@@ -29,7 +28,6 @@ public class SOUpdatePoslastica extends AbstractSO {
 	 * <li>Da li je cena u rasponu od 100 do 5000din.</li>
 	 * </ul>
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
-	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, cena
