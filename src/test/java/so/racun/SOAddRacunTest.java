@@ -2,6 +2,7 @@ package so.racun;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Date;
 
@@ -10,82 +11,117 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import db.DBBroker;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
 import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import rs.ac.bg.fon.poslasticarnica.Racun;
 import rs.ac.bg.fon.poslasticarnica.StavkaRacuna;
-import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 
 class SOAddRacunTest {
 
 	private SOAddRacun soAdd;
 	private Racun racun;
 	private Administrator administrator;
-	private Poslastica poslastica;
+	private ArrayList<Racun> created;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		soAdd = new SOAddRacun();
+		created = new ArrayList<>();
 
-		administrator = new Administrator(1L, "Jovana", "Jankovic", "jovana123", "jovana123");
+		administrator = new Administrator();
+		administrator.setAdministratorID(1L);
+		administrator.setIme("AdminTest");
+		administrator.setPrezime("Racun");
+		administrator.setUsername("username123");
+		administrator.setPassword("test123");
 
-		poslastica = new Poslastica();
-		poslastica.setPoslasticaID(1L);
-		poslastica.setNaziv("Testna poslastica");
-		poslastica.setCenaPoKomadu(200);
-		poslastica.setOpis("Opis testne poslastice");
-		poslastica.setTipPoslastice(new TipPoslastice(1L, "Torta"));
-
-		racun = new Racun();
-		racun.setAdministrator(administrator);
-		racun.setDatumVreme(new Date());
-		racun.setCena(500);
-
-		ArrayList<StavkaRacuna> stavke = new ArrayList<>();
-		stavke.add(new StavkaRacuna(racun, 1, 2, 400, poslastica));
-		racun.setStavkeRacuna(stavke);
 	}
 
 	@AfterEach
-	void tearDown() {
+	void tearDown() throws SQLException {
+		for (Racun r : created) {
+			if (r.getRacunID() != null && r.getRacunID() > 0) {
+				// prvo brisemo stavke racuna
+				StavkaRacuna probaStavka = new StavkaRacuna();
+				probaStavka.setRacun(r);
+
+				// pozivamo delete samo ako stavka ima validan uslov
+				if (probaStavka.uslov() != null && !probaStavka.uslov().isEmpty()) {
+					DBBroker.getInstance().delete(probaStavka);
+				}
+
+				// zatim brisemo racun
+				if (r.uslov() != null && !r.uslov().isEmpty()) {
+					DBBroker.getInstance().delete(r);
+				}
+			}
+		}
+		created.clear();
 		soAdd = null;
-		poslastica = null;
-		racun = null;
 		administrator = null;
+
 	}
 
 	@Test
 	@DisplayName("Uspesno dodavanje racuna")
-	void testTemplateExecuteSuccessful() {
-		assertDoesNotThrow(() -> soAdd.templateExecute(racun));
-		assertNotNull(racun.getRacunID(), "Racun ID mora biti postavljen nakon insert-a");
+	void testExecuteSuccessful() throws SQLException {
+		racun = new Racun();
+		racun.setDatumVreme(new Date());
+		racun.setCena(500.0);
+		racun.setAdministrator(administrator);
+
+		StavkaRacuna stavka = new StavkaRacuna();
+		stavka.setKolicina(2);
+		stavka.setRb(1);
+		stavka.setCena(250.0);
+		ArrayList<StavkaRacuna> stavke = new ArrayList<>();
+		stavke.add(stavka);
+
+		Poslastica poslastica = new Poslastica();
+		poslastica.setPoslasticaID(1L);
+		poslastica.setNaziv("TestPoslastica" + System.currentTimeMillis());
+		poslastica.setCenaPoKomadu(250);
+		stavka.setPoslastica(poslastica);
+		racun.setStavkeRacuna(stavke);
+
+		assertDoesNotThrow(() -> soAdd.validate(racun));
+		assertDoesNotThrow(() -> soAdd.execute(racun));
+
+		created.add(racun);
+
+		Racun proba = new Racun();
+		proba.setRacunID(racun.getRacunID());
+		@SuppressWarnings("unchecked")
+		ArrayList<Racun> lista = (ArrayList<Racun>) (ArrayList<?>) DBBroker.getInstance().select(proba);
+		assertTrue(lista.stream().anyMatch(r -> r.getRacunID().equals(racun.getRacunID()))); // provera da je racun u
+																								// bazi
+
+		// provera da li racun ima stavke
+		StavkaRacuna probaStavka = new StavkaRacuna();
+		probaStavka.setRacun(racun);
+		@SuppressWarnings("unchecked")
+		ArrayList<StavkaRacuna> stavkeIzBaze = (ArrayList<StavkaRacuna>) (ArrayList<?>) DBBroker.getInstance()
+				.select(probaStavka);
+		assertTrue(stavkeIzBaze.size() >= 1, "Ocekivano bar jedna stavka u bazi za taj racun");
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
-	void testValidationInvalidObject() {
-		assertThrows(java.lang.Exception.class,
-				() -> soAdd.templateExecute(new rs.ac.bg.fon.poslasticarnica.Administrator()));
+	void testValidationInvalidTypr() {
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(new Administrator()));
 	}
 
 	@Test
 	@DisplayName("Racun bez stavki racuna")
 	void testValidationNoStavke() {
-		Racun racunBezStavki = new Racun() {
+		racun = new Racun();
+		racun.setDatumVreme(new Date());
+		racun.setCena(500.0);
+		racun.setAdministrator(administrator);
 
-			private static final long serialVersionUID = 1L;
-
-			// setter za Racun zahteva da racun ima bar jednu stavku, tako da cemo da
-			// uradimo override te metode radi prolaska ovog testa
-			@Override
-			public ArrayList<StavkaRacuna> getStavkeRacuna() {
-				return new ArrayList<>();
-			}
-		};
-		racunBezStavki.setAdministrator(administrator);
-		racunBezStavki.setDatumVreme(new Date());
-		racunBezStavki.setCena(500);
-		assertThrows(java.lang.Exception.class, () -> soAdd.validate(racunBezStavki));
+		racun.setStavkeRacuna(new ArrayList<>());
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(racun));
 	}
 
 }

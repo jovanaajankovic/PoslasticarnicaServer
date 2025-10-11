@@ -14,22 +14,30 @@ import db.DBBroker;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
 import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import rs.ac.bg.fon.poslasticarnica.Sastojak;
+import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 
 class SOAddPoslasticaTest {
 
 	private SOAddPoslastica soAdd;
 	private Poslastica poslastica;
 	private final ArrayList<Poslastica> created = new ArrayList<>(); // cuvanje svih poslastica u testu
+	private TipPoslastice tip;
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws SQLException {
 		soAdd = new SOAddPoslastica();
 		poslastica = new Poslastica();
+		tip = new TipPoslastice(1L, "Torta");
+		DBBroker.getInstance().insert(tip);
 	}
 
 	@AfterEach
 	void tearDown() throws SQLException {
 		for (Poslastica p : created) {
+			// obrisane stavke racuna da bi test radio
+			String sql = "DELETE FROM stavkaracuna WHERE PoslasticaID = " + p.getPoslasticaID();
+			DBBroker.getInstance().getConnection().createStatement().executeUpdate(sql);
+
 			// prvo je potrebno da se obrise sastojak pre poslastice
 			if (p.getPoslasticaID() != null) {
 				Sastojak s = new Sastojak();
@@ -43,6 +51,7 @@ class SOAddPoslasticaTest {
 
 		soAdd = null;
 		poslastica = null;
+		tip = null;
 	}
 
 	@Test
@@ -51,13 +60,16 @@ class SOAddPoslasticaTest {
 		String naziv = "nazivAddPoslastica" + System.currentTimeMillis();
 		poslastica.setNaziv(naziv);
 		poslastica.setCenaPoKomadu(350);
+		poslastica.setTipPoslastice(tip);
 
 		// dodamo najmanje dva sastojka
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
 		s1.setNaziv("Sastojak1" + System.currentTimeMillis());
+		s1.setRb(1);
 		Sastojak s2 = new Sastojak();
 		s2.setNaziv("Sastojak2" + System.currentTimeMillis());
+		s2.setRb(2);
 		sastojci.add(s1);
 		sastojci.add(s2);
 		poslastica.setSastojci(sastojci);
@@ -96,7 +108,14 @@ class SOAddPoslasticaTest {
 	void testValidationInvalidCena100() {
 		poslastica.setNaziv("nazivTest" + System.currentTimeMillis());
 		poslastica.setCenaPoKomadu(50); // manje od 100
-		poslastica.setSastojci(new ArrayList<>());
+		ArrayList<Sastojak> sastojci = new ArrayList<>();
+		Sastojak s1 = new Sastojak();
+		s1.setNaziv("S1");
+		Sastojak s2 = new Sastojak();
+		s2.setNaziv("S2");
+		sastojci.add(s1);
+		sastojci.add(s2);
+		poslastica.setSastojci(sastojci);
 
 		assertThrows(java.lang.Exception.class, () -> soAdd.validate(poslastica));
 	}
@@ -106,7 +125,14 @@ class SOAddPoslasticaTest {
 	void testValidationInvalidCena5000() {
 		poslastica.setNaziv("nazivTest" + System.currentTimeMillis());
 		poslastica.setCenaPoKomadu(6000); // vise od 5000
-		poslastica.setSastojci(new ArrayList<>());
+		ArrayList<Sastojak> sastojci = new ArrayList<>();
+		Sastojak s1 = new Sastojak();
+		s1.setNaziv("S1");
+		Sastojak s2 = new Sastojak();
+		s2.setNaziv("S2");
+		sastojci.add(s1);
+		sastojci.add(s2);
+		poslastica.setSastojci(sastojci);
 
 		assertThrows(java.lang.Exception.class, () -> soAdd.validate(poslastica));
 
@@ -135,6 +161,7 @@ class SOAddPoslasticaTest {
 		Poslastica p1 = new Poslastica();
 		p1.setNaziv(naziv);
 		p1.setCenaPoKomadu(200);
+		p1.setTipPoslastice(tip);
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
 		s1.setNaziv("S1");
@@ -157,6 +184,7 @@ class SOAddPoslasticaTest {
 		Poslastica duplikat = new Poslastica();
 		duplikat.setNaziv(naziv);
 		duplikat.setCenaPoKomadu(300);
+		duplikat.setTipPoslastice(tip);
 		ArrayList<Sastojak> sastojci2 = new ArrayList<>();
 		Sastojak s21 = new Sastojak();
 		s21.setNaziv("S21");
