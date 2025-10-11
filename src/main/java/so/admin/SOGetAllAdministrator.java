@@ -8,10 +8,10 @@ import rs.ac.bg.fon.poslasticarnica.Administrator;
 import so.AbstractSO;
 
 /**
- * Sistemska operacija za preuzimanje svih administratora iz baze podataka.
+ * Sistemska operacija za ucitavanje svih administratora iz baze podataka.
  * <p>
- * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira njene metode
- * validate() i execute().
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
  * </p>
  *
  * @author Jovana Jankovic
@@ -22,15 +22,15 @@ public class SOGetAllAdministrator extends AbstractSO {
 	private ArrayList<Administrator> lista;
 
 	/**
-	 * Validira prosledjeni objekat pre selektovanja iz baze podataka.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi ucitavanje
+	 * iz baze.
 	 * <p>
 	 * Ova metoda proverava da li je objekat instanca klase Administrator. Ako nije,
-	 * baca se izuzetak i selektovanje se ne izvrsava.
+	 * baca se izuzetak i ucitavanje se ne izvrsava.
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
-	 * @throws java.lang.Exception ako prosledjeni objekat nije instanca klase
-	 *                             Administrator
+	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator
 	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -40,15 +40,16 @@ public class SOGetAllAdministrator extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava selektovanje svih administratora iz baze podataka.
+	 * Izvrsava ucitavanje svih administratora iz baze podataka.
 	 * <p>
-	 * Metoda koristi select metodu iz klase DBBroker za uzimanje svih zapisa koji
-	 * odgovaraju tipu Administrator.
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * select metodu iz klase DBBroker kako bi ucitala zapis iz baze podataka.
 	 * </p>
 	 *
-	 * @param ado Domen objekat tipa Administrator koji se koristi za upit
-	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL
-	 *                             operacije
+	 * @see DBBroker
+	 * @param ado Domen objekat koji se ucitava
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za ucitavanje iz baze
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -58,7 +59,7 @@ public class SOGetAllAdministrator extends AbstractSO {
 	}
 
 	/**
-	 * Vraca listu svih administratora uzetih iz baze podataka.
+	 * Vraca listu svih administratora ucitanih iz baze podataka.
 	 *
 	 * @return lista administratora
 	 */

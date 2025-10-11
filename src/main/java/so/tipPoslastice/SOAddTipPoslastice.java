@@ -19,15 +19,20 @@ import so.AbstractSO;
 public class SOAddTipPoslastice extends AbstractSO {
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
 	 * <p>
-	 * Proverava da prosledjeni objekat predstavlja instancu klase TipPoslastice i
-	 * da ne postoji vec tip poslastice sa istim nazivom u bazi.
+	 * Metoda proverava:
+	 * <ul>
+	 * <li>Da li je objekat instanca klase TipPoslastice.</li>
+	 * <li>Da li vec postoji tip poslastice sa istim nazivom u bazi.</li>
+	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se dodaje
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase TipPoslastice ili
-	 *                             naziv vec postoji
+	 *                             naziv vec postoji u bazi
 	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -49,10 +54,16 @@ public class SOAddTipPoslastice extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava ubacivanje novog tipa poslastice u bazu.
-	 *
+	 * Izvrsava dodavanje novog tipa poslastice u bazu podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
+	 * </p>
+	 * 
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se dodaje
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za dodavanje u bazu
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {

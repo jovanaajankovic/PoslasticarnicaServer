@@ -8,7 +8,7 @@ import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import so.AbstractSO;
 
 /**
- * Sistemska operacija za azuriranje postojece poslastice u bazi podataka.
+ * Sistemska operacija za izmenu postojece poslastice u bazi podataka.
  * <p>
  * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
  * i execute().
@@ -19,21 +19,21 @@ import so.AbstractSO;
 public class SOUpdatePoslastica extends AbstractSO {
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
 	 * <p>
-	 * Proverava:
+	 * Metoda proverava:
 	 * <ul>
-	 * <li>da prosledjni objekat predstavlja instancu klase Poslastica,</li>
-	 * <li>da cena poslastice bude izmedju 100 i 5000 dinara,</li>
-	 * <li>da naziv poslastice bude jedinstven (osim trenutno azurirane
-	 * poslastice).</li>
+	 * <li>Da li je objekat instanca klase Poslastica.</li>
+	 * <li>Da li vec postoji poslastica sa istim nazivom u bazi.</li>
+	 * <li>Da li je cena u rasponu od 100 do 5000din.</li>
 	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se azurira
-	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, ako
-	 *                             je cena neispravna, ili ako naziv vec postoji za
-	 *                             drugu poslasticu
+	 * @param ado Domen objekat koji se proverava
+	 * @throws java.lang.Exception ako objekat nije instanca klase Poslastica, cena
+	 *                             nije validna ili naziv vec postoji u bazi
 	 */
 	@Override
 	protected void validate(AbstractDomainObject ado) throws Exception {
@@ -61,10 +61,16 @@ public class SOUpdatePoslastica extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava azuriranje poslastice u bazi podataka.
-	 *
-	 * @param ado Domen objekat koji se azurira
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * Izvrsava izmenu poslastice u bazi podataka.
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * update metodu iz klase DBBroker kako bi izmenila zapis u bazi podataka.
+	 * </p>
+	 * 
+	 * @see DBBroker
+	 * @param ado Domen objekat koji se menja
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za izmenu u bazi
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {

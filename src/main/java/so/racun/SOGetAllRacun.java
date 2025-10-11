@@ -9,7 +9,7 @@ import rs.ac.bg.fon.poslasticarnica.StavkaRacuna;
 import so.AbstractSO;
 
 /**
- * Sistemska operacija za dobijanje svih racuna iz baze podataka.
+ * Sistemska operacija za ucitavanje svih racuna iz baze podataka.
  * <p>
  * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
  * i execute().
@@ -19,16 +19,18 @@ import so.AbstractSO;
  */
 public class SOGetAllRacun extends AbstractSO {
 
-	/** Lista svih racuna ucitanih iz baze. */
+	/** Lista svih racuna izabranih iz baze. */
 	private ArrayList<Racun> lista;
 
 	/**
-	 * Validacija objekta pre izvrsenja operacije.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi ucitavanje
+	 * iz baze.
 	 * <p>
-	 * Proverava da prosledjeni objekat predstavlja instancu klase Racun.
+	 * Ova metoda proverava da li je objekat instanca klase Racun. Ako nije, baca se
+	 * izuzetak i ucitavanje se ne izvrsava.
 	 * </p>
-	 *
-	 * @param ado Domen objekat koji se ucitava iz baze
+	 * 
+	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Racun
 	 */
 	@Override
@@ -39,14 +41,17 @@ public class SOGetAllRacun extends AbstractSO {
 	}
 
 	/**
-	 * Izvrsava ucitavanje svih racuna iz baze.
+	 * Izvrsava ucitavanje svih racuna iz baze podataka.
 	 * <p>
-	 * Za svaki racun ucitava sve povezane stavke racuna i postavlja ih u listu
-	 * stavki racuna unutar objekta tipa Racun.
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * select metodu iz klase DBBroker kako bi ucitala zapis iz baze podataka.
+	 * Ucitava racune i stavke svih racuna.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se ucitava
-	 * @throws java.lang.Exception ako dodje do greske pri radu sa bazom
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za ucitavanje iz baze
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -68,9 +73,9 @@ public class SOGetAllRacun extends AbstractSO {
 	}
 
 	/**
-	 * Vraca listu svih ucitanih racuna.
+	 * Vraca listu svih racuna i njihovih stavki ucitanih iz baze podataka.
 	 *
-	 * @return lista racuna iz baze
+	 * @return lista racuna
 	 */
 	public ArrayList<Racun> getLista() {
 		return lista;

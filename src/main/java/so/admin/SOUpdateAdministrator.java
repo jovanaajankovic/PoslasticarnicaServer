@@ -10,8 +10,8 @@ import so.AbstractSO;
 /**
  * Sistemska operacija za izmenu postojeceg administratora u bazi podataka.
  * <p>
- * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira njene metode
- * validate() i execute().
+ * Klasa nasledjuje apstraktnu klasu AbstractSO i implementira metode validate()
+ * i execute().
  * </p>
  * 
  * @author Jovana Jankovic
@@ -19,18 +19,21 @@ import so.AbstractSO;
 public class SOUpdateAdministrator extends AbstractSO {
 
 	/**
-	 * Validira prosledjeni objekat pre izmene u bazi podataka.
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
+	 * bazu.
 	 * <p>
-	 * Provera ukljucuje:
+	 * Metoda proverava:
 	 * <ul>
-	 * <li>da je objekat tipa Administrator,</li>
-	 * <li>da novi username nije vec zauzet od strane drugog administratora.</li>
+	 * <li>Da li je objekat instanca klase Administrator.</li>
+	 * <li>Da li vec postoji administrator sa istim korisnickim imenom (username) u
+	 * bazi.</li>
 	 * </ul>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili
-	 *                             ako username vec postoji
+	 *                             ako vec postoji username u bazi
 	 */
 	@SuppressWarnings("unchecked")
 	@Override
@@ -57,11 +60,14 @@ public class SOUpdateAdministrator extends AbstractSO {
 	/**
 	 * Izvrsava izmenu administratora u bazi podataka.
 	 * <p>
-	 * Poziva update metodu iz klase DBBroker kako bi se sacuvale izmene u bazi.
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * update metodu iz klase DBBroker kako bi izmenila zapis u bazi podataka.
 	 * </p>
-	 *
-	 * @param ado Domen objekat koji se azurira
-	 * @throws java.lang.Exception ako dodje do greske pri SQL operaciji
+	 * 
+	 * @see DBBroker
+	 * @param ado Domen objekat koji se menja
+	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
+	 *                             za izmenu u bazi
 	 */
 	@Override
 	protected void execute(AbstractDomainObject ado) throws Exception {
