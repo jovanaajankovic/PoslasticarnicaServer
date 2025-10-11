@@ -6,13 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.sql.SQLException;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import controller.ServerController;
+import db.DBBroker;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
+import rs.ac.bg.fon.poslasticarnica.Poslastica;
 
 class SOLoginTest {
 
@@ -25,66 +29,79 @@ class SOLoginTest {
 
 		// testni administrator
 		administrator = new Administrator();
-		administrator.setAdministratorID(1L);
-		administrator.setUsername("jovana123");
-		administrator.setPassword("jovana123");
+		administrator.setIme("TestAdmin");
+		administrator.setPrezime("TestPrezime");
+		administrator.setUsername("user" + System.currentTimeMillis());
+		administrator.setPassword("test123");
 
-		// resetovanje liste ulogovanih administratore pre svakog testa
-		ServerController.getInstance().getUlogovaniAdministratori().clear();
+		DBBroker.getInstance().insert(administrator); // dodavanje testnog administratora u bazu
+
 	}
 
 	@AfterEach
-	void tearDown() {
+	void tearDown() throws SQLException {
+		ServerController.getInstance().getUlogovaniAdministratori().clear(); // ciscenje liste ulogovanih
+		DBBroker.getInstance().delete(administrator); // ciscenje baze da se ne bi prenatrpavala podacima
 		soLogin = null;
 		administrator = null;
-		ServerController.getInstance().getUlogovaniAdministratori().clear();
 	}
 
 	@Test
 	@DisplayName("Uspesan login administratora")
-	void testLoginSuccessful() {
-		assertDoesNotThrow(() -> soLogin.templateExecute(administrator));
-		assertNotNull(soLogin.getUlogovani());
-		assertEquals("jovana123", soLogin.getUlogovani().getUsername());
-		assertEquals("jovana123", soLogin.getUlogovani().getPassword());
-		assertTrue(ServerController.getInstance().getUlogovaniAdministratori().contains(soLogin.getUlogovani()));
+	void testExecuteSuccessful() {
+		assertDoesNotThrow(() -> soLogin.validate(administrator));
+		assertDoesNotThrow(() -> soLogin.execute(administrator));
+
+		Administrator ulogovani = soLogin.getUlogovani();
+		assertNotNull(ulogovani, "Ulogovani administrator ne sme biti null!");
+		assertEquals(administrator.getUsername(), ulogovani.getUsername());
+		assertTrue(ServerController.getInstance().getUlogovaniAdministratori().contains(ulogovani));
+	}
+
+	@Test
+	@DisplayName("Pogresan tip objekta")
+	void testValidationInvalidType() {
+		assertThrows(java.lang.Exception.class, () -> soLogin.validate(new Poslastica()));
 	}
 
 	@Test
 	@DisplayName("Login sa pogresnim username-om")
 	void testLoginInvalidUsername() {
 		Administrator pogresanUsername = new Administrator();
-		pogresanUsername.setUsername("pogresno");
-		pogresanUsername.setPassword("lozinka123");
+		pogresanUsername.setIme("TestIme");
+		pogresanUsername.setPrezime("TestPrezime");
+		pogresanUsername.setUsername("nepostojeciUser" + System.currentTimeMillis());
+		pogresanUsername.setPassword("test123");
 
-		assertThrows(java.lang.Exception.class, () -> soLogin.templateExecute(pogresanUsername));
+		assertDoesNotThrow(() -> soLogin.validate(pogresanUsername)); // prvo validiranje pravog tipa i da li je vec
+																		// ulogovan
+
+		assertThrows(java.lang.Exception.class, () -> soLogin.execute(pogresanUsername));
 	}
 
 	@Test
 	@DisplayName("Login sa pogresnom sifrom")
 	void testLoginInvalidPassword() {
 		Administrator pogresnaSifra = new Administrator();
-		pogresnaSifra.setUsername("testAdmin");
-		pogresnaSifra.setPassword("pogresna");
+		pogresnaSifra.setIme(administrator.getIme());
+		pogresnaSifra.setPrezime(administrator.getPrezime());
+		pogresnaSifra.setUsername(administrator.getUsername()); // isti username koji postoji u bazi
+		pogresnaSifra.setPassword("pogresnaSifra");
 
-		assertThrows(java.lang.Exception.class, () -> soLogin.templateExecute(pogresnaSifra));
+		assertDoesNotThrow(() -> soLogin.validate(pogresnaSifra)); // prvo validiranje pravog tipa i da li je vec
+																	// ulogovan
+
+		assertThrows(java.lang.Exception.class, () -> soLogin.execute(pogresnaSifra));
 	}
 
 	@Test
 	@DisplayName("Login vec ulogovanog administratora")
-	void testLoginAlreadyLoggedIn() throws Exception {
-		soLogin.templateExecute(administrator);
+	void testValidationAlreadyLoggedIn() throws Exception {
+		ServerController.getInstance().getUlogovaniAdministratori().add(administrator); // dodavanje ulogovanog
+																						// administratora u listu pre
+																						// poziva validate()
 
-		// logovanje istog admina
-		SOLogin soLogin2 = new SOLogin();
-		assertThrows(java.lang.Exception.class, () -> soLogin2.templateExecute(administrator));
-	}
-
-	@Test
-	@DisplayName("Pogresan tip objekta")
-	void testLoginInvalidType() {
-		assertThrows(java.lang.Exception.class,
-				() -> soLogin.templateExecute(new rs.ac.bg.fon.poslasticarnica.Poslastica()));
+		assertThrows(java.lang.Exception.class, () -> soLogin.validate(administrator));
 	}
 
 }
