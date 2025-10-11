@@ -42,6 +42,7 @@ public class SODeleteAdministrator extends AbstractSO {
 	 * prosledjenom objektu klase Administrator.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se brise
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL
 	 *                             operacije za brisanje iz baze
