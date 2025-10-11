@@ -23,14 +23,13 @@ public class SOLogin extends AbstractSO {
 	Administrator ulogovani;
 
 	/**
-	 * Validira prosledjeni objekat pre prijave.
-	 * <p>
-	 * Provera ukljucuje:
+	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi
+	 * prijavljivanje na sistem. Metoda proverava:
 	 * <ul>
-	 * <li>da je objekat instanca klase Administrator,</li>
-	 * <li>da administrator nije vec ulogovan na sistem.</li>
+	 * <li>Da li je objekat instanca klase Administrator.</li>
+	 * <li>Da li je administrator vec prijavljen.</li>
 	 * </ul>
-	 * </p>
+	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 *
 	 * @param ado Domen objekat koji se proverava
 	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili
@@ -60,7 +59,7 @@ public class SOLogin extends AbstractSO {
 	 * ulogovanih korisnika.
 	 * </p>
 	 *
-	 * @param ado Domen objekat koji se proverava
+	 * @param ado Domen objekat koji se pretrazuje
 	 * @throws java.lang.Exception ako username ili lozinka nisu ispravni
 	 */
 	@SuppressWarnings("unchecked")
@@ -89,7 +88,7 @@ public class SOLogin extends AbstractSO {
 	/**
 	 * Vraca administratora koji je uspesno prijavljen na sistem.
 	 *
-	 * @return ulogovani Administrator ili null ako prijava nije izvrsena
+	 * @return ulogovani administrator ili null ako prijava nije izvrsena
 	 */
 	public Administrator getUlogovani() {
 		return ulogovani;
