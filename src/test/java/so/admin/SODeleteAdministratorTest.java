@@ -55,7 +55,7 @@ class SODeleteAdministratorTest {
 	}
 
 	@Test
-	@DisplayName("Validacija ispravnog administratora")
+	@DisplayName("Validacija ispravnog tipa")
 	void testValidation() {
 		assertDoesNotThrow(() -> soDelete.validate(administrator));
 	}
