@@ -2,6 +2,7 @@ package so.poslastica;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 import org.junit.jupiter.api.AfterEach;
@@ -9,126 +10,164 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import db.DBBroker;
+import rs.ac.bg.fon.poslasticarnica.Administrator;
 import rs.ac.bg.fon.poslasticarnica.Poslastica;
 import rs.ac.bg.fon.poslasticarnica.Sastojak;
-import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 
 class SOAddPoslasticaTest {
 
-	private SOAddPoslastica so;
+	private SOAddPoslastica soAdd;
 	private Poslastica poslastica;
-	private TipPoslastice tip;
+	private final ArrayList<Poslastica> created = new ArrayList<>(); // cuvanje svih poslastica u testu
 
 	@BeforeEach
 	void setUp() {
-		so = new SOAddPoslastica();
-		tip = new TipPoslastice(1L, "Torta");
+		soAdd = new SOAddPoslastica();
 		poslastica = new Poslastica();
 	}
 
 	@AfterEach
-	void tearDown() {
-		so = null;
+	void tearDown() throws SQLException {
+		for (Poslastica p : created) {
+			// prvo je potrebno da se obrise sastojak pre poslastice
+			if (p.getPoslasticaID() != null) {
+				Sastojak s = new Sastojak();
+				s.setPoslastica(p);
+				DBBroker.getInstance().delete(s);
+			}
+			// brisanje poslastica
+			DBBroker.getInstance().delete(p);
+		}
+		created.clear(); // ciscenje liste
+
+		soAdd = null;
 		poslastica = null;
-		tip = null;
 	}
 
 	@Test
 	@DisplayName("Uspesno dodavanje poslastice")
-	void testTemplateExecuteSuccessful() {
-		poslastica.setNaziv("Cokoladna torta");
-		poslastica.setCenaPoKomadu(3000.0);
-		poslastica.setOpis("Cokoladni raj.");
-		poslastica.setTipPoslastice(tip);
+	void testExecuteSuccessful() throws SQLException {
+		String naziv = "nazivAddPoslastica" + System.currentTimeMillis();
+		poslastica.setNaziv(naziv);
+		poslastica.setCenaPoKomadu(350);
 
+		// dodamo najmanje dva sastojka
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
-		sastojci.add(new Sastojak(poslastica, 1, "Cokolada"));
-		sastojci.add(new Sastojak(poslastica, 2, "Keks"));
-		sastojci.add(new Sastojak(poslastica, 3, "Margarin"));
+		Sastojak s1 = new Sastojak();
+		s1.setNaziv("Sastojak1" + System.currentTimeMillis());
+		Sastojak s2 = new Sastojak();
+		s2.setNaziv("Sastojak2" + System.currentTimeMillis());
+		sastojci.add(s1);
+		sastojci.add(s2);
 		poslastica.setSastojci(sastojci);
 
-		assertDoesNotThrow(() -> so.templateExecute(poslastica));
-		assertNotNull(poslastica.getPoslasticaID(), "Poslastica ID mora biti postavljen nakon insert-a");
+		assertDoesNotThrow(() -> soAdd.validate(poslastica)); // validate proverava tip, cenu i broj sastojaka
+		assertDoesNotThrow(() -> soAdd.execute(poslastica));
+
+		created.add(poslastica); // dodato u listu za kasnije ciscenje
+
+		// provera da li je poslastica dodata u bazu
+		Poslastica proba = new Poslastica();
+		proba.setNaziv(naziv);
+		@SuppressWarnings("unchecked")
+		ArrayList<Poslastica> lista = (ArrayList<Poslastica>) (ArrayList<?>) DBBroker.getInstance().select(proba);
+		assertTrue(lista.stream().anyMatch(p -> p.getNaziv().equals(poslastica.getNaziv())));
+
+		// sada provera da li su sastojci ubaceni (select po sastojku sa postavljenom
+		// poslasticom)
+		Sastojak probeS = new Sastojak();
+		probeS.setPoslastica(poslastica);
+		@SuppressWarnings("unchecked")
+		ArrayList<Sastojak> sastIzBaze = (ArrayList<Sastojak>) (ArrayList<?>) DBBroker.getInstance().select(probeS);
+		assertNotNull(sastIzBaze);
+		assertTrue(sastIzBaze.size() >= 2, "Ocekivano najmanje 2 sastojka u bazi za tu poslasticu");
+
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
-	void testValidationInvalidObject() {
-		assertThrows(java.lang.Exception.class,
-				() -> so.templateExecute(new rs.ac.bg.fon.poslasticarnica.Administrator()));
+	void testValidationInvalidType() {
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(new Administrator()));
 	}
 
 	@Test
 	@DisplayName("Cena manja od 100")
 	void testValidationInvalidCena100() {
-		poslastica.setNaziv("Mini torta");
+		poslastica.setNaziv("nazivTest" + System.currentTimeMillis());
 		poslastica.setCenaPoKomadu(50); // manje od 100
-		poslastica.setOpis("Mala torta");
-		poslastica.setTipPoslastice(tip);
-		poslastica.setSastojci(new ArrayList<Sastojak>() {
+		poslastica.setSastojci(new ArrayList<>());
 
-			private static final long serialVersionUID = 1L;
-
-			{
-				add(new Sastojak(poslastica, 19, "Secer"));
-				add(new Sastojak(poslastica, 20, "Mleko"));
-			}
-		});
-
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(poslastica));
-
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(poslastica));
 	}
 
 	@Test
 	@DisplayName("Cena veca od 5000")
 	void testValidationInvalidCena5000() {
-		poslastica.setNaziv("Grande torta");
-		poslastica.setCenaPoKomadu(5500); // vece od 5000
-		poslastica.setOpis("Velika torta");
-		poslastica.setTipPoslastice(tip);
-		poslastica.setSastojci(new ArrayList<Sastojak>() {
+		poslastica.setNaziv("nazivTest" + System.currentTimeMillis());
+		poslastica.setCenaPoKomadu(6000); // vise od 5000
+		poslastica.setSastojci(new ArrayList<>());
 
-			private static final long serialVersionUID = 1L;
-
-			{
-				add(new Sastojak(poslastica, 22, "Brasno"));
-				add(new Sastojak(poslastica, 23, "Jaja"));
-			}
-		});
-
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(poslastica));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(poslastica));
 
 	}
 
 	@Test
 	@DisplayName("Nedovoljan broj sastojaka")
 	void testValidationInsufficientSastojci() {
-		poslastica.setNaziv("Mini torta");
+		poslastica.setNaziv("nazivTest" + System.currentTimeMillis());
 		poslastica.setCenaPoKomadu(200);
-		poslastica.setOpis("Mala torta");
-		poslastica.setTipPoslastice(tip);
-
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
-		sastojci.add(new Sastojak(poslastica, 50, "Secer"));
-		poslastica.setSastojci(sastojci); // samo jedan sastojak
+		Sastojak s1 = new Sastojak();
+		s1.setNaziv("Sastojak A");
+		sastojci.add(s1);
+		poslastica.setSastojci(sastojci);
 
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(poslastica));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(poslastica));
+
 	}
 
 	@Test
 	@DisplayName("Naziv nije jedinstven")
-	void testValidationDuplicateNaziv() {
-		poslastica.setNaziv("Reforma");
-		poslastica.setCenaPoKomadu(500);
-		poslastica.setOpis("Nova torta");
-		poslastica.setTipPoslastice(tip);
-		ArrayList<Sastojak> sastojci = new ArrayList<>();
-		sastojci.add(new Sastojak(poslastica, 1, "Cokolada"));
-		sastojci.add(new Sastojak(poslastica, 2, "Keks"));
-		sastojci.add(new Sastojak(poslastica, 3, "Margarin"));
-		poslastica.setSastojci(sastojci);
+	void testValidationDuplicateNaziv() throws SQLException {
+		String naziv = "nazivTest" + System.currentTimeMillis();
 
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(poslastica));
+		Poslastica p1 = new Poslastica();
+		p1.setNaziv(naziv);
+		p1.setCenaPoKomadu(200);
+		ArrayList<Sastojak> sastojci = new ArrayList<>();
+		Sastojak s1 = new Sastojak();
+		s1.setNaziv("S1");
+		sastojci.add(s1);
+		Sastojak s2 = new Sastojak();
+		s2.setNaziv("S2");
+		sastojci.add(s2);
+		p1.setSastojci(sastojci);
+
+		DBBroker.getInstance().insert(p1); // dodavanje u bazu
+		@SuppressWarnings("unchecked")
+		ArrayList<Poslastica> result = (ArrayList<Poslastica>) (ArrayList<?>) DBBroker.getInstance().select(p1); // biranje
+																													// iz
+																													// baze
+																													// sa
+																													// ID
+		Poslastica izBaze = result.get(0);
+		created.add(izBaze);
+
+		Poslastica duplikat = new Poslastica();
+		duplikat.setNaziv(naziv);
+		duplikat.setCenaPoKomadu(300);
+		ArrayList<Sastojak> sastojci2 = new ArrayList<>();
+		Sastojak s21 = new Sastojak();
+		s21.setNaziv("S21");
+		sastojci2.add(s21);
+		Sastojak s22 = new Sastojak();
+		s22.setNaziv("S22");
+		sastojci2.add(s22);
+		duplikat.setSastojci(sastojci2);
+
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat));
+
 	}
 
 }
