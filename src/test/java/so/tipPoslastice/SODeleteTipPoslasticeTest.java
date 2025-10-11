@@ -7,47 +7,48 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import db.DBBroker;
+import rs.ac.bg.fon.poslasticarnica.Administrator;
 import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 
 class SODeleteTipPoslasticeTest {
 
 	private SODeleteTipPoslastice soDelete;
-	private SOAddTipPoslastice soAdd;
 	private TipPoslastice tip;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		soDelete = new SODeleteTipPoslastice();
-		soAdd = new SOAddTipPoslastice();
 		tip = new TipPoslastice();
 	}
 
 	@AfterEach
 	void tearDown() {
 		soDelete = null;
-		soAdd = null;
 		tip = null;
 	}
 
 	@Test
 	@DisplayName("Uspesno brisanje tipa poslastice")
-	void testTemplateExecuteSuccessful() throws Exception {
+	void testExecuteSuccessful() throws Exception {
 		tip.setNaziv("TipZaBrisanje" + System.currentTimeMillis());
-		soAdd.templateExecute(tip);
-		assertDoesNotThrow(() -> soDelete.templateExecute(tip));
+		DBBroker.getInstance().insert(tip); // dodavanje testnog tipa poslastice za potrebe testa
+
+		assertDoesNotThrow(() -> soDelete.validate(tip));
+		assertDoesNotThrow(() -> soDelete.execute(tip));
+
+		DBBroker.getInstance().delete(tip); // ciscenje baze da se ne bi prenatrapala podacima
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
-		assertThrows(java.lang.Exception.class,
-				() -> soDelete.templateExecute(new rs.ac.bg.fon.poslasticarnica.Administrator()));
+		assertThrows(java.lang.Exception.class, () -> soDelete.validate(new Administrator()));
 	}
 
 	@Test
 	@DisplayName("Validacija ispravnog tipa")
 	void testValidationValidAdministrator() {
-		tip.setNaziv("TipZaBrisanje" + System.currentTimeMillis());
 		assertDoesNotThrow(() -> soDelete.validate(tip));
 	}
 
