@@ -8,11 +8,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import rs.ac.bg.fon.poslasticarnica.Administrator;
+import rs.ac.bg.fon.poslasticarnica.Poslastica;
 
 class SODeleteAdministratorTest {
 
 	private SODeleteAdministrator soDelete;
-	private SOAddAdministrator soAdd; // testni adminsitrator
+	private SOAddAdministrator soAdd; // testni administrator
 	private Administrator administrator;
 
 	@BeforeEach
@@ -31,33 +32,27 @@ class SODeleteAdministratorTest {
 
 	@Test
 	@DisplayName("Uspesno brisanje administratora")
-	void testDeleteOperationSuccessful() {
-		administrator.setIme("Test");
-		administrator.setPrezime("Admin");
-		administrator.setUsername("test" + System.currentTimeMillis());
+	void testExecuteSuccessful() {
+		administrator.setIme("TestDelete");
+		administrator.setPrezime("Execute");
+		administrator.setUsername("user" + System.currentTimeMillis());
 		administrator.setPassword("test123");
 
-		assertDoesNotThrow(() -> soAdd.templateExecute(administrator));
-
-		assertDoesNotThrow(() -> soDelete.templateExecute(administrator));
+		assertDoesNotThrow(() -> soAdd.templateExecute(administrator)); // prvo ga dodamo u bazu, za slucaj da je ona
+																		// prazna
+		assertDoesNotThrow(() -> soDelete.templateExecute(administrator)); // brisanje administratora
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
-		assertThrows(java.lang.Exception.class,
-				() -> soDelete.templateExecute(new rs.ac.bg.fon.poslasticarnica.Poslastica()));
+		assertThrows(java.lang.Exception.class, () -> soDelete.templateExecute(new Poslastica()));
 
 	}
 
 	@Test
 	@DisplayName("Validacija ispravnog administratora")
-	void testValidationValidAdministrator() {
-		administrator.setIme("Valid");
-		administrator.setPrezime("Admin");
-		administrator.setUsername("valid" + System.currentTimeMillis());
-		administrator.setPassword("valid123");
-
+	void testValidation() {
 		assertDoesNotThrow(() -> soDelete.validate(administrator));
 	}
 }
