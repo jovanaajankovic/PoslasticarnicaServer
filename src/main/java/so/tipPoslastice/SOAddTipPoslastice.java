@@ -60,6 +60,7 @@ public class SOAddTipPoslastice extends AbstractSO {
 	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
 	 * </p>
 	 * 
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se dodaje
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za dodavanje u bazu

@@ -46,6 +46,7 @@ public class SOGetAllTipPoslastice extends AbstractSO {
 	 * select metodu iz klase DBBroker kako bi ucitala zapis iz baze podataka.
 	 * </p>
 	 *
+	 * @see DBBroker
 	 * @param ado Domen objekat koji se ucitava
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za ucitavanje iz baze
