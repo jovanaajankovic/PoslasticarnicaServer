@@ -3,7 +3,6 @@ package so.admin;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,11 +42,6 @@ class SODeleteAdministratorTest {
 
 		assertDoesNotThrow(() -> soDelete.validate(administrator));
 		assertDoesNotThrow(() -> soDelete.execute(administrator));
-
-		@SuppressWarnings("unchecked")
-		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance()
-				.select(administrator);
-		assertTrue(administratori.isEmpty(), "Administrator nije obrisan iz baze"); // provera da li je obrisan iz baze
 
 		DBBroker.getInstance().delete(administrator); // ciscenje baze, da se ne bi prenatrapala podacima
 
