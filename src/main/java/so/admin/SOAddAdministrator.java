@@ -59,7 +59,7 @@ public class SOAddAdministrator extends AbstractSO {
 	 * Izvrsava dodavanje novog administratora u bazu podataka.
 	 * <p>
 	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
-	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu.
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
 	 * </p>
 	 * 
 	 * @see DBBroker

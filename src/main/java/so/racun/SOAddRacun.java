@@ -53,8 +53,9 @@ public class SOAddRacun extends AbstractSO {
 	/**
 	 * Izvrsava dodavanje novog racuna u bazu podataka.
 	 * <p>
-	 * Nakon dodavanja racuna dobija se automatski generisani ID, koji se potom
-	 * postavlja za sve stavke racuna pre njihovog dodavanja u bazu.
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
+	 * Ubacuje racun, postavlja generisani ID i ubacuje sve povezane stavke racuna.
 	 * </p>
 	 *
 	 * @param ado Domen objekat koji se dodaje

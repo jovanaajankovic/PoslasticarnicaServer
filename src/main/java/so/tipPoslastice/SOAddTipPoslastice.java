@@ -55,7 +55,11 @@ public class SOAddTipPoslastice extends AbstractSO {
 
 	/**
 	 * Izvrsava dodavanje novog tipa poslastice u bazu podataka.
-	 *
+	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
+	 * </p>
+	 * 
 	 * @param ado Domen objekat koji se dodaje
 	 * @throws java.lang.Exception ako dodje do greske tokom izvrsavanja SQL komande
 	 *                             za dodavanje u bazu

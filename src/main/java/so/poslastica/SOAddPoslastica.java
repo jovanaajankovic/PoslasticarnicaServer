@@ -70,6 +70,8 @@ public class SOAddPoslastica extends AbstractSO {
 	/**
 	 * Izvrsava dodavanje nove poslastice u bazu podataka.
 	 * <p>
+	 * Poziva se samo ako je validacija uspesno prosla. Implementacija koristi
+	 * insert metodu iz klase DBBroker kako bi upisala novi zapis u bazu podataka.
 	 * Ubacuje poslasticu, postavlja generisani ID i ubacuje sve povezane sastojke.
 	 * </p>
 	 *
