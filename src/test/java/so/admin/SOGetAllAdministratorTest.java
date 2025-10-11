@@ -30,16 +30,15 @@ class SOGetAllAdministratorTest {
 	}
 
 	@Test
-	@DisplayName("Uspesno vracanje liste svih administratora iz baze")
-	void testExecuteReturnsAdministrators() {
-		// dodavanje administrator ako je baza prazna
-		administrator.setIme("Test");
-		administrator.setPrezime("Admin");
-		administrator.setUsername("test" + System.currentTimeMillis());
+	@DisplayName("Uspesno vracanje liste svih administratora")
+	void testExecuteSuccessful() {
+		// dodavanje administratora ako je baza prazna
+		administrator.setIme("TestGetAll");
+		administrator.setPrezime("Execute");
+		administrator.setUsername("user" + System.currentTimeMillis());
 		administrator.setPassword("test123");
 
-		assertDoesNotThrow(() -> soAdd.templateExecute(administrator));
-
+		assertDoesNotThrow(() -> soAdd.templateExecute(administrator)); //prvo dodamo u bazu, za slucaj da je ona prazna
 		assertDoesNotThrow(() -> soGetAll.templateExecute(new Administrator()));
 
 	}

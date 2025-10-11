@@ -2,48 +2,62 @@ package so.admin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import db.DBBroker;
 import rs.ac.bg.fon.poslasticarnica.Administrator;
 import rs.ac.bg.fon.poslasticarnica.Poslastica;
 
 class SOAddAdministratorTest {
 
-	private SOAddAdministrator so;
+	private SOAddAdministrator soAdd;
 	private Administrator administrator;
 
 	@BeforeEach
 	void setUp() {
-		so = new SOAddAdministrator();
+		soAdd = new SOAddAdministrator();
 		administrator = new Administrator();
 	}
 
 	@AfterEach
 	void tearDown() {
-		so = null;
+		soAdd = null;
 		administrator = null;
 	}
 
 	@Test
 	@DisplayName("Uspesno dodavanje administratora")
-	void testExecuteOperationSuccessful() {
-		administrator.setIme("Nemanja");
-		administrator.setPrezime("Jankovic");
-		administrator.setUsername("nemanja123" + System.currentTimeMillis()); // trenutno vreme se koristi da bi test
-																				// mogao da se pokrene vise puta bez da
-																				// se korisnik brise iz baze
-		administrator.setPassword("nemanja123");
+	void testExecuteSuccessful() throws Exception {
+		administrator.setIme("TestAdd");
+		administrator.setPrezime("Execute");
+		administrator.setUsername("user" + System.currentTimeMillis()); // trenutno vreme se koristi da bi test
+																		// mogao da se pokrene vise puta bez da
+																		// se korisnik brise iz baze
+		administrator.setPassword("test123");
 
-		assertDoesNotThrow(() -> so.templateExecute(administrator)); // ako izuzetak nije bacen, test je prosao
+		// prvo validate da ne bi bilo duplikata
+        assertDoesNotThrow(() -> soAdd.validate(administrator));
+        // sada execute
+        assertDoesNotThrow(() -> soAdd.execute(administrator));
+
+        // proveri da li je stvarno dodat
+        @SuppressWarnings("unchecked")
+		ArrayList<Administrator> administratori = (ArrayList<Administrator>) (ArrayList<?>) DBBroker.getInstance().select(administrator);
+        assertTrue(administratori.stream().anyMatch(a -> a.getUsername().equals(administrator.getUsername())));
+
+        // ocisti bazu
+        DBBroker.getInstance().delete(administrator);
 	}
 
 	@Test
 	@DisplayName("Pogresan tip podataka")
 	void testValidationInvalidType() {
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(new Poslastica()));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(new Poslastica()));
 	}
 
 	@Test
@@ -52,30 +66,32 @@ class SOAddAdministratorTest {
 		String username = "user" + System.currentTimeMillis();
 
 		Administrator prvi = new Administrator();
-		prvi.setIme("Marko");
-		prvi.setPrezime("Markovic");
+		prvi.setIme("ImePrvi");
+		prvi.setPrezime("PrezimePrvi");
 		prvi.setUsername(username);
-		prvi.setPassword("marko123");
-		so.templateExecute(prvi);
+		prvi.setPassword("sifraPrvi123");
+		DBBroker.getInstance().insert(prvi);
 
 		Administrator duplikat = new Administrator();
-		duplikat.setIme("Nikola");
-		duplikat.setPrezime("Nikolic");
+		duplikat.setIme("ImeDuplikat");
+		duplikat.setPrezime("PrezimeDuplikat");
 		duplikat.setUsername(username);
-		duplikat.setPassword("nikola123");
+		duplikat.setPassword("sifraDrugi123");
 
-		assertThrows(java.lang.Exception.class, () -> so.templateExecute(duplikat));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat));
+		
+		 DBBroker.getInstance().delete(prvi);
 	}
 
 	@Test
 	@DisplayName("Username je jedinstven u bazi")
 	void testValidationUniqueUsername() {
-		administrator.setIme("Sofija");
-		administrator.setPrezime("Damnjanovic");
-		administrator.setUsername("sofija123");
-		administrator.setPassword("sofija123");
+		administrator.setIme("ImeValidation");
+		administrator.setPrezime("PrezimeValidation");
+		administrator.setUsername("usernameValidation" + System.currentTimeMillis());
+		administrator.setPassword("sifraValidation123");
 
-		assertDoesNotThrow(() -> so.validate(administrator));
+		assertDoesNotThrow(() -> soAdd.validate(administrator));
 	}
 
 }
