@@ -20,8 +20,7 @@ public class SOAddTipPoslastice extends AbstractSO {
 
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
-	 * bazu.
-	 * Metoda proverava:
+	 * bazu. Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase TipPoslastice.</li>
 	 * <li>Da li vec postoji tip poslastice sa istim nazivom u bazi.</li>

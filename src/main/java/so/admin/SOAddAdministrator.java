@@ -20,8 +20,7 @@ public class SOAddAdministrator extends AbstractSO {
 
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
-	 * bazu.
-	 * Metoda proverava:
+	 * bazu. Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Administrator.</li>
 	 * <li>Da li vec postoji administrator sa istim korisnickim imenom (username) u
@@ -30,8 +29,8 @@ public class SOAddAdministrator extends AbstractSO {
 	 * Ako bilo koji od uslova nije ispunjen, baca se izuzetak.
 	 *
 	 * @param ado Domen objekat koji se proverava
-	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili ako vec
-	 *                             postoji username u bazi
+	 * @throws java.lang.Exception ako objekat nije instanca klase Administrator ili
+	 *                             ako vec postoji username u bazi
 	 */
 	@SuppressWarnings("unchecked")
 	@Override

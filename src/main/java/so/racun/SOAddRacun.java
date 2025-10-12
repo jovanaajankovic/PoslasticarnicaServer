@@ -22,8 +22,7 @@ public class SOAddRacun extends AbstractSO {
 
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
-	 * bazu.
-	 * Metoda proverava:
+	 * bazu. Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Racun.</li>
 	 * <li>Da li racun ima bar jednu stavku.</li>
