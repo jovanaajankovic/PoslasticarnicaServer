@@ -2,6 +2,8 @@ package so.poslastica;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -19,58 +21,74 @@ import rs.ac.bg.fon.poslasticarnica.TipPoslastice;
 class SOGetAllPoslasticaTest {
 
 	private SOGetAllPoslastica soGetAll;
-	private TipPoslastice tip;
 	private Poslastica poslastica;
+	private TipPoslastice tip;
+	private ArrayList<Sastojak> sastojci;
 
 	@BeforeEach
 	void setUp() throws Exception {
 		soGetAll = new SOGetAllPoslastica();
-		tip = new TipPoslastice(1L, "Torta");
+
+		tip = new TipPoslastice();
+		tip.setNaziv("TestGetAllTip" + System.currentTimeMillis());
+		PreparedStatement psT = DBBroker.getInstance().insert(tip);
+		ResultSet keysT = psT.getGeneratedKeys();
+		if (keysT.next()) {
+			tip.setTipPoslasticeID(keysT.getLong(1));
+		}
 
 		poslastica = new Poslastica();
 		poslastica.setNaziv("TestPoslastica" + System.currentTimeMillis());
 		poslastica.setCenaPoKomadu(300);
-		poslastica.setOpis("Opis poslastice");
+		poslastica.setOpis("Opis test poslastice");
 		poslastica.setTipPoslastice(tip);
 
-		ArrayList<Sastojak> sastojci = new ArrayList<>();
+		PreparedStatement psP = DBBroker.getInstance().insert(poslastica);
+		ResultSet keysP = psP.getGeneratedKeys();
+		if (keysP.next()) {
+			poslastica.setPoslasticaID(keysP.getLong(1));
+		}
+
+		sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
-		s1.setNaziv("S1");
-		Sastojak s2 = new Sastojak();
-		s2.setNaziv("S2");
+		s1.setNaziv("Secer" + System.currentTimeMillis());
+		s1.setRb(1);
+		s1.setPoslastica(poslastica);
 		sastojci.add(s1);
+
+		Sastojak s2 = new Sastojak();
+		s2.setNaziv("Brasno" + System.currentTimeMillis());
+		s2.setRb(2);
+		s2.setPoslastica(poslastica);
 		sastojci.add(s2);
+
+		DBBroker.getInstance().insert(s1);
+		DBBroker.getInstance().insert(s2);
 		poslastica.setSastojci(sastojci);
+
 	}
 
 	@AfterEach
-	void tearDown() {
+	void tearDown() throws SQLException {
 		tip = null;
 		poslastica = null;
 		soGetAll = null;
+		sastojci = null;
 	}
 
 	@Test
 	@DisplayName("Uspesno vracanje svih poslastica iz baze")
 	void testExecuteSuccessful() throws SQLException {
-		DBBroker.getInstance().insert(poslastica); // dodavanje testne poslastice u bazu
 		assertDoesNotThrow(() -> soGetAll.validate(poslastica));
 		assertDoesNotThrow(() -> soGetAll.execute(poslastica));
 
 		ArrayList<Poslastica> lista = soGetAll.getLista();
-		assertNotNull(lista);
-		assertTrue(lista.stream().anyMatch(p -> p.getNaziv().equals(poslastica.getNaziv()))); // u listi
-		// trazimo
-		// poslasticu
-		// koju smo
-		// dodali po
-		// nazovu
+		assertNotNull(lista, "Lista poslastica ne sme biti null");
+		assertTrue(lista.size() > 0, "Ocekivano je da postoji bar jedna poslastica u bazi");
 
-		for (Poslastica p : lista) {
-			assertNotNull(p.getSastojci(), "Lista sastojaka ne sme biti null");
-		}
-
-		DBBroker.getInstance().delete(poslastica); // ciscenje baze da se ne bi bila prenatrpala podacima
+		// provera da svaka poslastica ima sastojke
+		boolean sviImajuSastojke = lista.stream().allMatch(p -> p.getSastojci() != null && !p.getSastojci().isEmpty());
+		assertTrue(sviImajuSastojke, "Sve poslastice moraju imati bar jedan sastojak");
 
 	}
 

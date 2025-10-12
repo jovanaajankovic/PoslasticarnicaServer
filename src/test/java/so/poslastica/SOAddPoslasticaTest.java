@@ -2,6 +2,8 @@ package so.poslastica;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -20,35 +22,26 @@ class SOAddPoslasticaTest {
 
 	private SOAddPoslastica soAdd;
 	private Poslastica poslastica;
-	private final ArrayList<Poslastica> created = new ArrayList<>(); // cuvanje svih poslastica u testu
 	private TipPoslastice tip;
 
 	@BeforeEach
 	void setUp() throws SQLException {
 		soAdd = new SOAddPoslastica();
-		poslastica = new Poslastica();
-		tip = new TipPoslastice(1L, "Torta");
-		DBBroker.getInstance().insert(tip);
+		
+		tip = new TipPoslastice();
+        tip.setNaziv("Torta" + System.currentTimeMillis());
+        PreparedStatement ps = DBBroker.getInstance().insert(tip);
+        ResultSet rs = ps.getGeneratedKeys();
+        if (rs.next()) {
+            tip.setTipPoslasticeID(rs.getLong(1));
+        }
+        
+        poslastica = new Poslastica();
+        poslastica.setTipPoslastice(tip);
 	}
 
 	@AfterEach
 	void tearDown() throws SQLException {
-		for (Poslastica p : created) {
-			// obrisane stavke racuna da bi test radio
-			String sql = "DELETE FROM stavkaracuna WHERE PoslasticaID = " + p.getPoslasticaID();
-			DBBroker.getInstance().getConnection().createStatement().executeUpdate(sql);
-
-			// prvo je potrebno da se obrise sastojak pre poslastice
-			if (p.getPoslasticaID() != null) {
-				Sastojak s = new Sastojak();
-				s.setPoslastica(p);
-				DBBroker.getInstance().delete(s);
-			}
-			// brisanje poslastica
-			DBBroker.getInstance().delete(p);
-		}
-		created.clear(); // ciscenje liste
-
 		soAdd = null;
 		poslastica = null;
 		tip = null;
@@ -76,8 +69,6 @@ class SOAddPoslasticaTest {
 
 		assertDoesNotThrow(() -> soAdd.validate(poslastica)); // validate proverava tip, cenu i broj sastojaka
 		assertDoesNotThrow(() -> soAdd.execute(poslastica));
-
-		created.add(poslastica); // dodato u listu za kasnije ciscenje
 
 		// provera da li je poslastica dodata u bazu
 		Poslastica proba = new Poslastica();
@@ -164,33 +155,29 @@ class SOAddPoslasticaTest {
 		p1.setTipPoslastice(tip);
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
-		s1.setNaziv("S1");
+		s1.setRb(1);
+		s1.setNaziv("S1" + System.currentTimeMillis());
 		sastojci.add(s1);
 		Sastojak s2 = new Sastojak();
-		s2.setNaziv("S2");
+		s2.setNaziv("S2" + System.currentTimeMillis());
+		s2.setRb(2);
 		sastojci.add(s2);
 		p1.setSastojci(sastojci);
 
 		DBBroker.getInstance().insert(p1); // dodavanje u bazu
-		@SuppressWarnings("unchecked")
-		ArrayList<Poslastica> result = (ArrayList<Poslastica>) (ArrayList<?>) DBBroker.getInstance().select(p1); // biranje
-																													// iz
-																													// baze
-																													// sa
-																													// ID
-		Poslastica izBaze = result.get(0);
-		created.add(izBaze);
-
+			
 		Poslastica duplikat = new Poslastica();
 		duplikat.setNaziv(naziv);
 		duplikat.setCenaPoKomadu(300);
 		duplikat.setTipPoslastice(tip);
 		ArrayList<Sastojak> sastojci2 = new ArrayList<>();
 		Sastojak s21 = new Sastojak();
-		s21.setNaziv("S21");
+		s21.setNaziv("S21" + System.currentTimeMillis());
+		s21.setRb(21);
 		sastojci2.add(s21);
 		Sastojak s22 = new Sastojak();
-		s22.setNaziv("S22");
+		s22.setNaziv("S22" + System.currentTimeMillis());
+		s22.setRb(22);
 		sastojci2.add(s22);
 		duplikat.setSastojci(sastojci2);
 

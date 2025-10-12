@@ -28,7 +28,13 @@ class SOUpdatePoslasticaTest {
 	void setUp() throws SQLException {
 		soUpdate = new SOUpdatePoslastica();
 
-		tip = new TipPoslastice(1L, "Torta");
+		tip = new TipPoslastice();
+		tip.setNaziv("Torta" + System.currentTimeMillis());
+		PreparedStatement psT = DBBroker.getInstance().insert(tip);
+		ResultSet keysT = psT.getGeneratedKeys();
+		if (keysT.next()) {
+			tip.setTipPoslasticeID(keysT.getLong(1));
+		}
 
 		poslastica = new Poslastica();
 		poslastica.setNaziv("TestUpdatePoslastica" + System.currentTimeMillis());
@@ -39,9 +45,11 @@ class SOUpdatePoslasticaTest {
 		// bar 2 sastojka
 		ArrayList<Sastojak> sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
-		s1.setNaziv("S1");
+		s1.setNaziv("S1" + System.currentTimeMillis());
+		s1.setRb(1);
 		Sastojak s2 = new Sastojak();
-		s2.setNaziv("S2");
+		s2.setNaziv("S2" + System.currentTimeMillis());
+		s2.setRb(2);
 		sastojci.add(s1);
 		sastojci.add(s2);
 		poslastica.setSastojci(sastojci);
