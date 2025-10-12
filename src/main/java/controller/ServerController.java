@@ -48,7 +48,17 @@ public class ServerController {
 	public Administrator login(Administrator administrator) throws Exception {
 		SOLogin so = new SOLogin();
 		so.templateExecute(administrator);
-		return so.getUlogovani();
+
+		Administrator ulogovani = so.getUlogovani(); // cuvamo podatke ulogovanog
+
+		if (ulogovani != null) {
+			synchronized (ulogovaniAdministratori) { // "zakljucana" nit tj. niko ne sme da joj pristupa ili da je menja
+				ulogovaniAdministratori.add(ulogovani);
+			}
+			return ulogovani;
+		} else {
+			throw new Exception("Logovanje nije uspelo.");
+		}
 	}
 
 	public void addAdministrator(Administrator administrator) throws Exception {
@@ -111,9 +121,9 @@ public class ServerController {
 		SOGetAllPoslastica so = new SOGetAllPoslastica();
 
 		Poslastica p = new Poslastica();
-	    if (tp != null) {
-	        p.setTipPoslastice(tp);  // Postavljamo tip samo ako nije null
-	    }
+		if (tp != null) {
+			p.setTipPoslastice(tp);
+		}
 
 		so.templateExecute(p);
 		return so.getLista();
@@ -126,7 +136,9 @@ public class ServerController {
 	}
 
 	public void logout(Administrator ulogovani) {
-		ulogovaniAdministratori.remove(ulogovani);
-	}
+		synchronized (ulogovaniAdministratori) {
+			ulogovaniAdministratori.remove(ulogovani);
 
+		}
+	}
 }
