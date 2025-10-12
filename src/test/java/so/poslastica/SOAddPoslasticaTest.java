@@ -27,17 +27,17 @@ class SOAddPoslasticaTest {
 	@BeforeEach
 	void setUp() throws SQLException {
 		soAdd = new SOAddPoslastica();
-		
+
 		tip = new TipPoslastice();
-        tip.setNaziv("Torta" + System.currentTimeMillis());
-        PreparedStatement ps = DBBroker.getInstance().insert(tip);
-        ResultSet rs = ps.getGeneratedKeys();
-        if (rs.next()) {
-            tip.setTipPoslasticeID(rs.getLong(1));
-        }
-        
-        poslastica = new Poslastica();
-        poslastica.setTipPoslastice(tip);
+		tip.setNaziv("Torta" + System.currentTimeMillis());
+		PreparedStatement ps = DBBroker.getInstance().insert(tip); // dodavanje u bazu uz uzimanje ID-a
+		ResultSet rs = ps.getGeneratedKeys();
+		if (rs.next()) {
+			tip.setTipPoslasticeID(rs.getLong(1));
+		}
+
+		poslastica = new Poslastica();
+		poslastica.setTipPoslastice(tip);
 	}
 
 	@AfterEach
@@ -165,7 +165,7 @@ class SOAddPoslasticaTest {
 		p1.setSastojci(sastojci);
 
 		DBBroker.getInstance().insert(p1); // dodavanje u bazu
-			
+
 		Poslastica duplikat = new Poslastica();
 		duplikat.setNaziv(naziv);
 		duplikat.setCenaPoKomadu(300);
@@ -181,7 +181,7 @@ class SOAddPoslasticaTest {
 		sastojci2.add(s22);
 		duplikat.setSastojci(sastojci2);
 
-		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat)); // provera naziva u bazi
 
 	}
 

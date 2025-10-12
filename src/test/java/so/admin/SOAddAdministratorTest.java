@@ -71,7 +71,7 @@ class SOAddAdministratorTest {
 		prvi.setPrezime("PrezimePrvi");
 		prvi.setUsername(username);
 		prvi.setPassword("sifraPrvi123");
-		DBBroker.getInstance().insert(prvi);
+		DBBroker.getInstance().insert(prvi); // ubacujemp prvog u bazu
 
 		Administrator duplikat = new Administrator();
 		duplikat.setIme("ImeDuplikat");
@@ -79,7 +79,8 @@ class SOAddAdministratorTest {
 		duplikat.setUsername(username);
 		duplikat.setPassword("sifraDrugi123");
 
-		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(duplikat)); // proveravamo da li username postoji u
+																					// bazi
 
 		DBBroker.getInstance().delete(prvi);
 	}

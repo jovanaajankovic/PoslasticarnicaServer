@@ -35,8 +35,7 @@ class SOAddRacunTest {
 
 		tip = new TipPoslastice();
 		tip.setNaziv("testNaziv" + System.currentTimeMillis());
-		DBBroker.getInstance().insert(tip);
-		PreparedStatement psT = DBBroker.getInstance().insert(tip);
+		PreparedStatement psT = DBBroker.getInstance().insert(tip); // dodavanje u bazu uz uzimanje ID-a
 		ResultSet keysT = psT.getGeneratedKeys();
 		if (keysT.next()) {
 			tip.setTipPoslasticeID(keysT.getLong(1));
@@ -102,7 +101,6 @@ class SOAddRacunTest {
 
 	@AfterEach
 	void tearDown() throws SQLException {
-
 		soAdd = null;
 		racun = null;
 		poslastica = null;

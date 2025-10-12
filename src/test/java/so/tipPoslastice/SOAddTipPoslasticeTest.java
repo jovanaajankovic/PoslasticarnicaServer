@@ -64,12 +64,12 @@ class SOAddTipPoslasticeTest {
 
 		TipPoslastice prvi = new TipPoslastice();
 		prvi.setNaziv(naziv);
-		DBBroker.getInstance().insert(prvi);
+		DBBroker.getInstance().insert(prvi); // dodavanje prvog tipa u bazu
 
 		TipPoslastice drugi = new TipPoslastice();
 		drugi.setNaziv(naziv);
 
-		assertThrows(java.lang.Exception.class, () -> soAdd.validate(drugi));
+		assertThrows(java.lang.Exception.class, () -> soAdd.validate(drugi)); // provera naziva u bazi
 
 		DBBroker.getInstance().delete(prvi);
 	}
