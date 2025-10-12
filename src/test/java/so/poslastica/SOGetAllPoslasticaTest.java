@@ -43,12 +43,6 @@ class SOGetAllPoslasticaTest {
 		poslastica.setOpis("Opis test poslastice");
 		poslastica.setTipPoslastice(tip);
 
-		PreparedStatement psP = DBBroker.getInstance().insert(poslastica);
-		ResultSet keysP = psP.getGeneratedKeys();
-		if (keysP.next()) {
-			poslastica.setPoslasticaID(keysP.getLong(1));
-		}
-
 		sastojci = new ArrayList<>();
 		Sastojak s1 = new Sastojak();
 		s1.setNaziv("Secer" + System.currentTimeMillis());
@@ -62,9 +56,16 @@ class SOGetAllPoslasticaTest {
 		s2.setPoslastica(poslastica);
 		sastojci.add(s2);
 
+		poslastica.setSastojci(sastojci);
+
+		PreparedStatement psP = DBBroker.getInstance().insert(poslastica);
+		ResultSet keysP = psP.getGeneratedKeys();
+		if (keysP.next()) {
+			poslastica.setPoslasticaID(keysP.getLong(1));
+		}
+
 		DBBroker.getInstance().insert(s1);
 		DBBroker.getInstance().insert(s2);
-		poslastica.setSastojci(sastojci);
 
 	}
 
@@ -84,11 +85,12 @@ class SOGetAllPoslasticaTest {
 
 		ArrayList<Poslastica> lista = soGetAll.getLista();
 		assertNotNull(lista, "Lista poslastica ne sme biti null");
-		assertTrue(lista.size() > 0, "Ocekivano je da postoji bar jedna poslastica u bazi");
+		Poslastica ucitanaTestPoslastica = lista.stream()
+				.filter(p -> p.getPoslasticaID().equals(poslastica.getPoslasticaID())).findFirst().orElse(null);
+		assertNotNull(ucitanaTestPoslastica, "Test poslastica koju smo ubacili mora biti pronadjena.");
+		assertNotNull(ucitanaTestPoslastica.getSastojci(), "Lista sastojaka za test poslasticu ne sme biti null.");
 
-		// provera da svaka poslastica ima sastojke
-		boolean sviImajuSastojke = lista.stream().allMatch(p -> p.getSastojci() != null && !p.getSastojci().isEmpty());
-		assertTrue(sviImajuSastojke, "Sve poslastice moraju imati bar jedan sastojak");
+		assertEquals(2, ucitanaTestPoslastica.getSastojci().size(), "Test poslastica treba da ima 2 sastojka.");
 
 	}
 

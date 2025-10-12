@@ -38,7 +38,7 @@ class SOGetAllAdministratorTest {
 		administrator.setPrezime("Execute");
 		administrator.setUsername("user" + System.currentTimeMillis());
 		administrator.setPassword("test123");
-		DBBroker.getInstance().insert(administrator); //dodavanje testnog administratora u bazu
+		DBBroker.getInstance().insert(administrator); // dodavanje testnog administratora u bazu
 
 		assertDoesNotThrow(() -> soGetAll.validate(administrator));
 		assertDoesNotThrow(() -> soGetAll.execute(administrator));
