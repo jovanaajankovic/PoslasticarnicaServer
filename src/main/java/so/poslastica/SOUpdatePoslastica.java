@@ -20,8 +20,7 @@ public class SOUpdatePoslastica extends AbstractSO {
 
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
-	 * bazu.
-	 * Metoda proverava:
+	 * bazu. Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Poslastica.</li>
 	 * <li>Da li vec postoji poslastica sa istim nazivom u bazi.</li>

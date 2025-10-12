@@ -20,8 +20,7 @@ public class SOUpdateAdministrator extends AbstractSO {
 
 	/**
 	 * Proverava ispravnost prosledjenog objekta pre nego sto se izvrsi dodavanje u
-	 * bazu.
-	 * Metoda proverava:
+	 * bazu. Metoda proverava:
 	 * <ul>
 	 * <li>Da li je objekat instanca klase Administrator.</li>
 	 * <li>Da li vec postoji administrator sa istim korisnickim imenom (username) u
