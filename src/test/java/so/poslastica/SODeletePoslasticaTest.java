@@ -30,10 +30,10 @@ class SODeletePoslasticaTest {
 
 		tip = new TipPoslastice();
 		tip.setNaziv("Torta" + System.currentTimeMillis());
-		PreparedStatement psTip = DBBroker.getInstance().insert(tip);
-		ResultSet rsTip = psTip.getGeneratedKeys();
-		if (rsTip.next()) {
-			tip.setTipPoslasticeID(rsTip.getLong(1));
+		PreparedStatement psT = DBBroker.getInstance().insert(tip);
+		ResultSet keysT = psT.getGeneratedKeys();
+		if (keysT.next()) {
+			tip.setTipPoslasticeID(keysT.getLong(1));
 		}
 
 		poslastica = new Poslastica();
@@ -81,8 +81,7 @@ class SODeletePoslasticaTest {
 		@SuppressWarnings("unchecked")
 		ArrayList<Poslastica> lista = (ArrayList<Poslastica>) (ArrayList<?>) DBBroker.getInstance().select(proba);
 
-		assertFalse(lista.stream().anyMatch(p -> p.getPoslasticaID().equals(poslastica.getPoslasticaID())),
-				"Poslastica ne bi smela da postoji u bazi nakon brisanja!");
+		assertFalse(lista.stream().anyMatch(p -> p.getPoslasticaID().equals(poslastica.getPoslasticaID())));
 	}
 
 	@Test
